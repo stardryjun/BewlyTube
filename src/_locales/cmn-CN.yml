@@ -1,0 +1,308 @@
+common:
+  loading: 加载中……
+  undo: 还原
+  view: 无播放 | {count} 次播放 | {count} 次播放
+  year: 年前
+  month: 个月前
+  week: 周前
+  day: 天前
+  hour: 小时前
+  minute: 分钟前
+  second: 秒前
+  load_more: 加载更多
+  try_again: 重试
+  clear: 清除
+  save: 保存
+  remove: 移除
+  checking: 校验中…
+  prev_page: 上一页
+  next_page: 下一页
+  page_of: 第 {page} / {total} 页
+  jump_to_page: 点击输入页码
+  views: '{n} 次观看'
+  close: 关闭
+
+app:
+  name: BewlyTube
+  dock_home: 首页
+  dock_search: 搜索
+  dock_subscriptions: 订阅
+  dock_playlists: 播放列表
+  dock_liked: 喜欢的视频
+  dock_history: 观看历史
+  dock_watch_later: 稍后观看
+  dock_more: 更多
+  dock_downloads: 下载内容
+  dock_expand: 展开 Dock 栏
+  dock_collapse: 收起 Dock 栏
+  pin_dock: 固定 Dock 栏
+  auto_hide_dock: 自动隐藏 Dock 栏
+
+top_bar:
+  logo_home: BewlyTube 首页
+  light_mode: 亮色模式
+  dark_mode: 暗色模式
+  toggle_dark: 切换暗色模式
+  settings: 设置
+  create: 创建
+  upload_video: 上传视频
+  go_live: 开始直播
+  create_post: 创建帖子
+  notifications: 通知
+
+account:
+  title: 账号
+  sign_in: 登录
+  sign_out: 退出登录
+  your_channel: 我的频道
+  view_channel: 查看你的频道
+  google_account: Google 账号
+  studio: YouTube 工作室
+  purchases_and_memberships: 购买内容和会员
+  switch_account: 切换账号
+  youtube_settings: YouTube 设置
+  your_data: 你的 YouTube 数据
+  language: 语言
+  restricted_mode: 受限模式
+  restricted_mode_off: 已关闭
+  restricted_mode_on: 已开启
+  location: 位置
+  keyboard_shortcuts: 键盘快捷键
+  help: 帮助
+  feedback: 发送反馈
+  subscribers: 粉丝
+  followers: 粉丝数
+  views: 观看
+
+home:
+  popular: 热门
+  trending: 趋势
+  recommend: 推荐
+  recommend_disabled: 推荐流
+  refresh: 刷新
+  back_to_top: 回到顶部
+  layout_adaptive: 自适应网格
+  layout_two_columns: 双列
+  layout_single_column: 单列
+  all_categories: 全部
+  empty: 这里暂时没有可展示的内容。
+
+search_bar:
+  placeholder: 搜索 YouTube
+  not_found: 抱歉，页面不存在
+  history_title: 搜索历史
+  clear_history: 清空搜索历史
+  voice: 语音搜索
+
+settings:
+  close: 关闭
+  nav_general: 常规
+  nav_desktop_dock: 桌面和 Dock 栏
+  nav_appearance: 外观
+  nav_pages: BewlyTube 页面
+  nav_about: 关于
+
+  general:
+    group_search: 搜索栏
+    group_links: 链接打开行为
+    group_language: 语言
+    language_title: 界面语言
+    language_desc: 选择插件界面显示的语言
+    language_en: English
+    language_zh_cn: 简体中文
+    open_top_bar_links_in: 顶栏链接打开行为
+    open_search_results_in: 搜索栏链接打开行为
+    link_mode_new_tab: 新标签页
+    link_mode_current_tab: 当前标签页
+    home_video_open_title: 首页视频打开行为
+    home_video_open_desc: 首页视频网格中的视频
+    video_open_title: 其它视频打开行为
+    video_open_desc: 首页以外的视频卡片
+    search_history_title: 展示搜索历史记录
+    search_history_desc: 在搜索栏下方显示最近的搜索记录
+    group_backup: 导入和导出
+    export_settings_title: 导出设置
+    export_settings_desc: 将当前设置导出为 JSON 文件（不含搜索历史）
+    export_settings_button: 导出
+    import_settings_title: 导入设置
+    import_settings_desc: 从导出的 JSON 文件恢复设置
+    import_settings_button: 导入
+    import_done: 已导入 {applied} 项设置
+    import_done_skipped: 已导入 {applied} 项设置，跳过 {skipped} 项无效项
+    import_failed_invalid_json: 导入失败，文件不是有效的 JSON
+    import_failed_not_bewlytube: 导入失败，不是 BewlyTube 的设置文件
+
+  desktop_dock:
+    group_top_bar: 顶栏
+    top_bar_icon_badges_title: 图标角标
+    top_bar_icon_badges_desc: 顶栏通知图标的未读标记样式
+    top_bar_icon_badges_opt_number: 数字
+    top_bar_icon_badges_opt_dot: 圆点
+    top_bar_icon_badges_opt_none: 不显示
+    group_dock: Dock 栏
+    group_dock_items: Dock 内容调整
+    dock_items_desc: 开关显示项，拖动可调整顺序
+    dock_items_reset_order: 重置顺序
+    dock_item_drag_hint: 拖动调整顺序
+    dock_item_in_more_panel: 显示在「更多」页面中
+    dock_position: Dock 栏位置
+    dock_position_left: 左侧
+    dock_position_right: 右侧
+    dock_position_bottom: 底部
+    auto_hide_dock_title: 自动隐藏 Dock 栏
+    auto_hide_dock_desc: 隐藏至屏幕边缘，鼠标移入时展开
+    half_hide_dock_title: 半隐藏 Dock 栏
+    half_hide_dock_desc: 仅露出部分 Dock 栏，鼠标移入时展开
+    hide_light_dark_switch: 禁用亮 / 暗色模式切换按钮
+    auto_hide_top_bar_title: 自动隐藏顶栏
+    auto_hide_top_bar_desc: 向下滚动页面时自动隐藏顶栏
+    separate_back_to_top: 分离回到顶部和刷新按钮
+    separate_back_to_top_desc: 刷新按钮常驻，滚动页面后显示回到顶部按钮
+    undo_refresh_title: 启用撤销刷新按钮
+    undo_refresh_desc: 刷新页面后显示撤销按钮
+    disable_glow_title: 关闭发光效果
+    disable_glow_desc: 关闭 Dock 栏、导航与选中项的主题色发光效果
+
+  appearance:
+    group_glass: 毛玻璃和性能
+    group_effects: 效果
+    group_theme: 主题
+    theme_title: 主题
+    theme_desc: 选择亮色、暗色或跟随系统
+    theme_light: 亮色
+    theme_dark: 暗色
+    theme_auto: 自动
+    theme_color_title: 主题色
+    theme_color_desc: 选择预设颜色，或点击末尾色块自定义
+    custom_color: 自定义颜色（{color}）
+    preset_youtube_red: YouTube 红
+    preset_water_lily: 睡莲粉
+    preset_sunrise: 日出橙
+    preset_haystack: 麦垛金
+    preset_lily_pad: 睡莲叶
+    preset_pond: 池塘青
+    preset_seine: 塞纳蓝
+    preset_iris: 鸢尾紫
+    preset_wisteria: 紫藤
+    preset_london_fog: 雾都灰蓝
+    corner_title: 圆角风格
+    corner_desc: 调整界面整体的圆角大小
+    corner_round: 圆形
+    corner_rounded: 圆角
+    corner_square: 直角
+    disable_frosted_glass_title: 禁用毛玻璃效果
+    disable_frosted_glass_desc: 关闭顶栏、Dock 栏与弹窗的背景模糊
+    global_frosted_title: 全局毛玻璃效果
+    global_frosted_desc: 关闭后顶栏、Dock 栏与设置面板改为纯色背景，弹出菜单仍保留毛玻璃
+    reduce_frosted_title: 降低毛玻璃模糊强度
+    reduce_frosted_desc: 减弱背景模糊并提高透明度
+    disable_shadows: 禁用阴影
+    search_hero_youtube_title: 搜索页使用 YouTube Logo
+    search_hero_youtube_desc: 将搜索浮层上方的大 Logo 替换为 YouTube Logo
+    group_search_overlay: 搜索栏
+    group_background: 背景图片
+    gradient_top_bar_title: 在顶栏显示主题色渐变
+    gradient_top_bar_desc: 在顶栏叠加一层主题色渐变
+    gradient_background_title: 使用渐变主题颜色作为背景
+    gradient_background_desc: 在页面顶部显示主题色渐变背景
+    wallpaper_title: 背景图片模式
+    wallpaper_desc: 使用网络图片网址或本地图片作为背景
+    wallpaper_mode_none: 关闭
+    wallpaper_mode_url: 使用网址
+    wallpaper_mode_local: 本地图片
+    wallpaper_url_placeholder: 输入以 https:// 开头的图片网址
+    wallpaper_upload: 选择图片
+    wallpaper_replace: 更换图片
+    wallpaper_remove: 移除
+    wallpaper_error_bad_url: 网址须以 http:// 或 https:// 开头
+    wallpaper_error_not_image: 无法读取该图片文件
+    wallpaper_error_too_large: 图片超过 30MB，请选择更小的图片
+    wallpaper_mask_title: 背景遮罩透明度调整
+    wallpaper_mask_desc: 提高数值可增强文字可读性
+    wallpaper_blur_title: 背景模糊强度调整
+    search_overlay_blur_title: 搜索栏聚焦时背景模糊
+    search_overlay_blur_desc: 打开搜索浮层时模糊背景页面
+    search_overlay_dim_title: 搜索栏聚焦时背景暗化
+    search_overlay_dim_desc: 打开搜索浮层时调暗（暗色）或提亮（亮色）背景
+    search_overlay_logo_title: Logo 可见性
+    search_overlay_logo_desc: 在搜索框上方显示 Logo
+    group_font: 字体
+    customize_font_title: 自定义字体
+    customize_font_desc: 替换页面与插件界面字体（不影响播放器字幕），推荐字体优先使用本地安装
+    customize_font_opt_default: 默认
+    customize_font_opt_preset: 推荐
+    customize_font_opt_custom: 自定义
+    font_preset_lxgw_wenkai: 霞鹜文楷
+    font_preset_geist: Geist
+    font_preset_geist_pixel: Geist Pixel
+    font_preset_newsreader: Newsreader
+    font_source_local: 本地字体
+    font_source_cdn: CDN 加载
+    font_weight_title: 字体粗细
+    font_weight_desc: 调整界面与正文字重（部分字体仅支持单一字重）
+    font_weight_default: 默认
+    font_weight_300: 细（300）
+    font_weight_400: 常规（400）
+    font_weight_500: 中等（500）
+    font_weight_600: 半粗（600）
+    font_weight_700: 粗（700）
+    font_size_scale_title: 字号缩放
+    font_size_scale_desc: 按比例调整页面与界面字号
+    font_family_placeholder: 输入本地字体名称，多个用逗号分隔，例如：LXGW WenKai, Inter
+    font_family_hint: 填写系统已安装的字体名称，按顺序回退，留空则使用默认字体
+    font_family_preview_label: 字体预览
+    font_family_preview_sample: BewlyTube · 观影如诗，字体预览 0123456789
+    group_custom_css: 自定义 CSS
+    custom_css_title: 自定义 CSS
+    custom_css_desc: 如果你不熟悉 CSS，请不要随意修改，否则可能导致显示异常
+    custom_css_placeholder: 输入自定义 CSS（失去焦点时生效）
+
+  pages:
+    group_pages: 首页
+    default_home_tab: 默认首页标签页
+    tab_popular: 热门
+    tab_trending: 趋势
+    default_grid_layout: 默认网格布局
+    layout_adaptive: 自适应网格
+    layout_two_columns: 双列
+    layout_single_column: 单列（列表）
+    use_original_home_title: 使用原版 YouTube 页面
+    use_original_home_desc: 关闭界面美化，恢复 YouTube 原版页面
+    home_columns_title: 首页每行视频数
+    home_columns_desc: 设为自动时按窗口宽度排列
+    home_columns_auto: 自动
+    home_columns_n: '{n} 个'
+    takeover_home_title: 完全接管首页
+    takeover_home_desc: 关闭时保留 YouTube 官方信息流，顶栏和 Dock 浮动在上；打开后显示 BewlyTube 专属信息流
+    hover_carousel_title: 悬停时轮播缩略图
+    hover_carousel_desc: 鼠标在卡片上停留一秒后，轮播该视频的其它分镜帧
+
+  about:
+    version: 版本 {version}
+    desc: 为 YouTube 打造的 Bewly 风格美化扩展，界面设计参考 {link}。
+    desc_link: BewlyBewly! Ave Mujica
+    repository: GitHub 仓库
+    issues: 反馈问题
+    policy: 隐私政策
+    disclaimer: BewlyTube 由第三方独立维护，并非 BewlyBewly、Ave Mujica、YouTube 或 Google 的官方项目。
+    privacy: 设置、搜索历史和本地壁纸保存在浏览器中。搜索建议会将输入内容发送给 Google；在线字体和网络壁纸由浏览器按需加载。
+    credits_title: 致谢
+
+more:
+  title: 更多
+  downloads_desc: 离线下载的内容（需 YouTube Premium）
+  report_history: 举报记录
+  report_history_desc: 查看你在 YouTube 提交的举报记录
+  products_title: 更多 YouTube 产品
+  product_premium: YouTube Premium
+  product_premium_desc: 无广告、离线下载、后台播放
+  product_music: YouTube Music
+  product_music_desc: 音乐流媒体服务
+  product_kids: YouTube Kids
+  product_kids_desc: 面向儿童的专属应用
+  product_tv: YouTube TV
+  product_tv_desc: 网络电视服务（仅限美国）
+  product_studio: YouTube Studio
+  product_studio_desc: 管理频道与视频
+  product_help: YouTube 帮助
+  product_help_desc: 官方帮助中心

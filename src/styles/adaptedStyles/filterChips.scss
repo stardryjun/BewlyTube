@@ -1,0 +1,795 @@
+// ── 全站 Filter Chips 与分类标签胶囊规范 (filterChips.scss) ──
+//
+// 彻底解决：
+// 1. 容器 overflow: hidden 导致发光与圆角上下被生硬削平切断
+// 2. 原版深色主题下外层容器透出黑褐色矩形底块的脏边
+// 3. 标签下方贯穿屏幕的生硬死切横线
+// 4. 选中态改用主题色实底 + 外发光胶囊
+
+// 选中态 chip 宿主：展开成普通选择器列表，不再包在 :is() 里。
+// 后面接 * / span / div 等后代规则时，浏览器可以用祖先的标签与类名快速排除整页绝大多数元素；
+// 包在 :is() 里（尤其里面带后代组合与 :has()）时无法快速排除，每个元素都要逐个回溯祖先判断（第三百五十八轮）
+$bwt-chip-selected: ':is([aria-selected="true"], [aria-pressed="true"], [selected], .iron-selected, .ytChipShapeActive, .ytChipShapeActiveRedesign, .yt-chip-shape-wiz--selected, .bwt-chip--selected, [data-bwt-chip-selected="true"])';
+$bwt-chip-selected-hosts: "button.yt-chip-shape-wiz#{$bwt-chip-selected}, .yt-chip-shape-wiz button#{$bwt-chip-selected}, chip-view-model button#{$bwt-chip-selected}, button.ytChipShapeButtonReset#{$bwt-chip-selected}, yt-chip-cloud-chip-renderer:not(:has(button))#{$bwt-chip-selected}, yt-filter-chip-renderer:not(:has(button))#{$bwt-chip-selected}, yt-chip-shape:not(:has(button))#{$bwt-chip-selected}";
+
+html.bewlytube-shell:not(.bewlytube-original) {
+  // 1. 容器层级背景全透、解除高度与裁切限制、彻底根除下方横线
+  :is(
+    ytd-channel-sub-menu-renderer,
+    ytd-feed-filter-chip-bar-renderer,
+    ytd-feed-filter-chip-bar-renderer[is-sticky],
+    yt-chip-cloud-renderer,
+    chip-bar-view-model,
+    .ytChipBarViewModelHost,
+    chip-view-model,
+    .ytChipViewModelHost,
+    chip-shape,
+    .ytChipShapeHost,
+    #sub-menu,
+    #chips-wrapper.ytd-feed-filter-chip-bar-renderer,
+    #chips-content.ytd-feed-filter-chip-bar-renderer,
+    #scroll-container.yt-chip-cloud-renderer,
+    #chips-wrapper,
+    #chips-content,
+    // 不加限定的 #scroll-container 会命中全站同名容器并 overflow: visible，社区帖子多图轮播因此溢出卡片（第三百六十七轮排除）。
+    // 第 573 轮：播放页简介下的商品货架（ytd-merch-shelf-renderer）同样被放开，7 张商品卡横排到 1757px，
+    // 整页出现横向滚动、触控板可左右大幅拖动；简介里的信息卡片 / 社交链接横排同属原生靠裁剪翻页的轮播，一并排除
+    #scroll-container:not(ytd-post-multi-image-renderer *):not(ytd-merch-shelf-renderer *):not(
+        ytd-video-description-infocards-section-renderer *
+      ),
+    #chips.iron-selector,
+    iron-selector#chips,
+    yt-related-chip-cloud-renderer,
+    yt-chip-group-shape,
+    ytd-topic-channel-details-renderer,
+    ytd-search-sub-menu-renderer,
+    ytd-sub-feed-selector-renderer,
+    ytd-feed-header-renderer
+  ) {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+
+    &::before,
+    &::after {
+      border: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+
+    --yt-chip-background-color: transparent !important;
+    --yt-chip-selected-background-color: transparent !important;
+    --yt-chip-selected-text-color: #ffffff !important;
+    --yt-spec-badge-chip-background: transparent !important;
+    --yt-spec-badge-chip-background-hover: transparent !important;
+    --yt-spec-button-chip-background-hover: transparent !important;
+    --yt-chip-border-radius: var(--bwt-control-radius, 999px) !important;
+    --yt-spec-text-primary-inverse: #ffffff !important;
+    --yt-spec-outline: transparent !important;
+    --yt-spec-focus-ring-color: transparent !important;
+    --yt-spec-focus-outline-color: transparent !important;
+    --yt-chip-border-color: transparent !important;
+  }
+
+  // 搜索结果页：原生胶囊栏与过滤按钮彻底由 BewlyTube 专属全功能下拉筛选器接管
+  :is(
+    ytd-search #header,
+    ytd-search ytd-search-sub-menu-renderer,
+    ytd-search ytd-feed-filter-chip-bar-renderer,
+    ytd-search yt-chip-cloud-renderer,
+    ytd-search #chip-bar,
+    ytd-search #filter-button,
+    ytd-search-header-renderer
+  ) {
+    display: none !important;
+  }
+
+  // 给下方搜索结果流留出间距，让顶部六联下拉筛选栏单独占一行。
+  // 第四百五十六轮由 56px 改 76px：筛选栏容器在顶栏下 14px 起、高 44px（胶囊可见底边在顶栏下 52px），
+  // 56px 时首条结果顶边只比胶囊底边低 4px，而结果卡片的悬停 / 当前项底色向外扩 12px（`inset: -12px`），
+  // 底色顶边压进胶囊行里（仓库所有者截图「胶囊和内容打架」）。76px = 52 + 12（底色外扩）+ 12（留白）。
+  ytd-search ytd-two-column-search-results-renderer {
+    padding-top: 76px !important;
+  }
+
+  // 首页胶囊栏排版呼吸感（10px 间距）与消除光晕被硬边切断规范
+  ytd-feed-filter-chip-bar-renderer #chips.iron-selector,
+  ytd-feed-filter-chip-bar-renderer iron-selector#chips {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    overflow: visible !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    flex-shrink: 0 !important;
+    overflow: visible !important;
+  }
+
+  // 消除漫射辉光被容器 overflow: hidden 削平截断，且保持紧凑自然的排版高度：
+  // 杜绝负 margin 侵占顶栏空间（避免被 64px 顶栏遮盖胶囊文字上半截）
+  :is(
+    yt-chip-cloud-renderer,
+    #scroll-container.yt-chip-cloud-renderer,
+    ytd-feed-filter-chip-bar-renderer #scroll-container,
+    #chips-content.ytd-feed-filter-chip-bar-renderer
+  ) {
+    overflow: visible !important;
+    min-height: 52px !important;
+    height: auto !important;
+    padding: 12px 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected {
+    position: relative !important;
+    z-index: 10 !important;
+  }
+
+  // 首页胶囊栏：常驻态与流内自然排布规范（杜绝压在视频卡片上，与视频流左对齐）
+  :is(#header.ytd-rich-grid-renderer, ytd-rich-grid-renderer > #header) {
+    position: relative !important;
+    top: 0 !important;
+    z-index: 20 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+
+  :is(
+    ytd-feed-filter-chip-bar-renderer,
+    ytd-feed-filter-chip-bar-renderer #chips-wrapper,
+    #chips-wrapper.ytd-feed-filter-chip-bar-renderer
+  ) {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    min-height: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center !important;
+    z-index: 10 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  // 仅在滚动吸顶态（[is-sticky]）时，吸附在顶栏下方（top: 64px）
+  :is(ytd-feed-filter-chip-bar-renderer[is-sticky], ytd-feed-filter-chip-bar-renderer[is-sticky] #chips-wrapper) {
+    position: fixed !important;
+    top: var(--bwt-top-bar-offset, 64px) !important; // 顶栏自动隐藏时随之上移（第 576 轮）
+    transition: top 300ms ease !important;
+    z-index: 50 !important;
+    background: transparent !important;
+  }
+
+  // 消除原版左右滑动箭头产生的矩形底色遮罩，杜绝硬切条带
+  :is(#left-arrow-button, #right-arrow-button, #left-arrow, #right-arrow) {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+
+    &::before,
+    &::after {
+      background: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+  }
+
+  // 移除首页胶囊栏左右翻页箭头伪元素遮罩
+  :is(
+    #left-arrow.ytd-feed-filter-chip-bar-renderer,
+    #right-arrow.ytd-feed-filter-chip-bar-renderer,
+    #left-arrow-button.ytd-feed-filter-chip-bar-renderer,
+    #right-arrow-button.ytd-feed-filter-chip-bar-renderer
+  ) {
+    &::before,
+    &::after {
+      display: none !important;
+    }
+  }
+
+  // 大头部容器背景透传与文字令牌统一（--bwt-text-1 / --bwt-text-2 自动适配深浅主题）
+  :is(ytd-page-header-renderer, ytd-c4-tabbed-header-renderer, #channel-header, .page-header-view-model-wiz) {
+    background: transparent !important;
+    color: var(--bwt-text-1) !important;
+
+    :is(
+      #channel-name,
+      .channel-title,
+      yt-dynamic-sizing-formatted-string,
+      h1,
+      .page-header-view-model-wiz__page-header-headline h1,
+      .page-header-view-model-wiz__page-header-headline span
+    ) {
+      color: var(--bwt-text-1) !important;
+    }
+
+    // 句柄（@YouTube）、订阅者数量、视频数等元数据
+    :is(
+      yt-formatted-string,
+      .page-header-view-model-wiz__page-header-headline-info,
+      .page-header-view-model-wiz__page-header-headline-info *,
+      .page-header-view-model-wiz__page-header-metadata,
+      .page-header-view-model-wiz__page-header-metadata *,
+      yt-content-metadata-view-model,
+      yt-content-metadata-view-model *,
+      #meta,
+      #meta *,
+      #subscriber-count,
+      #videos-count,
+      span:not([class*="badge"]),
+      p
+    ) {
+      color: var(--bwt-text-2) !important;
+    }
+
+    a {
+      color: var(--bwt-text-2) !important;
+      &:hover {
+        color: var(--bwt-text-1) !important;
+      }
+    }
+  }
+
+  // 大头部与下方第一排选项卡之间的呼吸留白：16px
+  :is(ytd-page-header-renderer, ytd-c4-tabbed-header-renderer, #channel-header) {
+    margin-bottom: 16px !important;
+  }
+
+  // ─────────────────────────────────────────────────────────
+  // 2. 频道二级排序与全站 Filter Chips（例如【最新】【最热门】【最早】等）
+  // ─────────────────────────────────────────────────────────
+
+  // 核心版心对齐与单一真实来源守则：
+  // 在频道页、订阅页、个人主页等场景中，所有二级筛选胶囊栏（无论是现代架构的 chip-bar-view-model，
+  // 还是旧版的 ytd-channel-sub-menu-renderer、yt-sort-filter-sub-menu-renderer、yt-chip-cloud-renderer）
+  // 均位于已严格承担版心内边距的主容器（#primary）内部！
+  // 严禁在此处及其任何层级上二次叠加 padding-left（内边距必须彻底锁死为 0），
+  // 其版心完全由外部容器统一驱动，确保首项胶囊（如【最新】）与第一排【首页】及大头像左边缘实现绝对严丝合缝的 1:1 垂直对齐与同步平滑位移！
+  ytd-channel-sub-menu-renderer,
+  ytd-two-column-browse-results-renderer #primary chip-bar-view-model,
+  ytd-two-column-browse-results-renderer #primary .ytChipBarViewModelHost,
+  ytd-two-column-browse-results-renderer #primary yt-chip-cloud-renderer,
+  ytd-two-column-browse-results-renderer #primary yt-sort-filter-sub-menu-renderer,
+  ytd-two-column-browse-results-renderer #primary ytd-channel-sub-menu-renderer,
+  ytd-browse:is([page-subtype="channels"], [page-subtype="you"])
+    :is(
+      chip-bar-view-model,
+      .ytChipBarViewModelHost,
+      yt-chip-cloud-renderer,
+      yt-sort-filter-sub-menu-renderer,
+      ytd-channel-sub-menu-renderer
+    ) {
+    margin-top: 16px !important;
+    margin-bottom: 20px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 28px !important;
+  }
+
+  // 仅针对非频道页、非主内容区包裹的独立全宽二级胶囊栏（采用精准轻量排除，彻底杜绝 :has 祖先递归回溯）
+  ytd-browse:not([page-subtype="channels"]):not([page-subtype="you"]) {
+    yt-sort-filter-sub-menu-renderer:not(ytd-two-column-browse-results-renderer *),
+    yt-chip-cloud-renderer:not(ytd-two-column-browse-results-renderer *):not(ytd-channel-sub-menu-renderer *):not(
+        ytd-feed-filter-chip-bar-renderer *
+      ):not(#related *):not(ytd-watch-next-secondary-results-renderer *),
+    chip-bar-view-model:not(ytd-two-column-browse-results-renderer *):not(ytd-channel-sub-menu-renderer *):not(
+        #related *
+      ):not(ytd-watch-next-secondary-results-renderer *),
+    .ytChipBarViewModelHost:not(ytd-two-column-browse-results-renderer *):not(ytd-channel-sub-menu-renderer *):not(
+        #related *
+      ):not(ytd-watch-next-secondary-results-renderer *) {
+      margin-top: 16px !important;
+      margin-bottom: 20px !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      padding-left: var(--ytd-page-header-side-padding, 107px) !important;
+      padding-right: var(--ytd-page-header-side-padding, 107px) !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      height: auto !important;
+      min-height: 28px !important;
+
+      @media (max-width: 1312px) {
+        padding-left: var(--ytd-page-header-side-padding, 24px) !important;
+        padding-right: var(--ytd-page-header-side-padding, 24px) !important;
+      }
+
+      @media (max-width: 800px) {
+        padding-left: var(--ytd-page-header-side-padding, 16px) !important;
+        padding-right: var(--ytd-page-header-side-padding, 16px) !important;
+      }
+    }
+  }
+
+  // 二级胶囊内部容器重置与全站 Filter Chips 排版规范
+  // 全面覆盖现代 Web Components（yt-chip-group-shape、chip-bar-view-model）与经典容器
+  // 第 574 轮：外层同样按特异度分组（元素 / 类 / 带 :not(#related *) 的元素 / 带 :not(#related *) 的类）。
+  // 第 540 轮合成一个 :is() 后，首页 ytd-feed-filter-chip-bar-renderer 被 .ytChipBarViewModelHost:not(#related *) 抬到 id 级，
+  // 下面「> div / #chips-content」归零规则压过本文件前面 #chips-content.ytd-feed-filter-chip-bar-renderer 的 12px 上下内边距，
+  // 首页胶囊离顶栏从 24px 变成 12px、选中光晕顶到顶栏
+  :is(
+    ytd-channel-sub-menu-renderer,
+    yt-sort-filter-sub-menu-renderer,
+    ytd-feed-filter-chip-bar-renderer,
+    ytd-search-sub-menu-renderer,
+    ytd-sub-feed-selector-renderer,
+    yt-chip-group-shape
+  ),
+  :is(.yt-chip-group-shape, .ytChipGroupShapeHost),
+  :is(
+    yt-chip-cloud-renderer:not(ytd-channel-sub-menu-renderer *):not(ytd-feed-filter-chip-bar-renderer *):not(
+        #related *
+      ):not(ytd-watch-next-secondary-results-renderer *),
+    chip-bar-view-model:not(#related *):not(ytd-watch-next-secondary-results-renderer *)
+  ),
+  .ytChipBarViewModelHost:not(#related *):not(ytd-watch-next-secondary-results-renderer *) {
+    --yt-chip-margin: 0 !important;
+    --yt-chip-margin-right: 0 !important;
+    --yt-chip-margin-inline-end: 0 !important;
+    --yt-chip-spacing: 8px !important;
+
+    // 内部任何嵌套子容器（yt-chip-group-shape, yt-chip-cloud-renderer 等）：内边距与外边距彻底归零，杜绝多层嵌套导致左侧双重缩进！
+    // 第 573 轮：类 / 元素与 id 分成两个 :is()。:is() 取参数里最高的特异度，第 540 轮把两类合进同一个 :is()，
+    // .ytChipBarViewModelChipBarScrollContainer 被抬到 id 级，压过 playlistPage.scss 左侧卡片竖排长条的
+    // flex-direction: column，「赞过的视频」页左下分类胶囊变回横排、溢出卡片
+    > div,
+    :is(
+      yt-chip-group-shape,
+      .yt-chip-group-shape,
+      .ytChipGroupShapeHost,
+      yt-chip-cloud-renderer,
+      .ytChipBarViewModelChipBarScrollContainer
+    ),
+    // 第 574 轮：纯 id 与 id+类 / id+元素再分开，免得 #chips.iron-selector 把 #chips-content 等抬一级
+    :is(#chips-wrapper, #chips-content, #scroll-container, #chips, #sub-menu),
+    :is(#chips.iron-selector, iron-selector#chips) {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 8px !important; // 严格与第一行 8px 完全统一
+      padding: 0 !important;
+      margin: 0 !important;
+      margin-inline: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      box-sizing: border-box !important;
+      --yt-chip-margin: 0 !important;
+      --yt-chip-margin-right: 0 !important;
+      --yt-chip-margin-inline-end: 0 !important;
+      --yt-chip-spacing: 8px !important;
+
+      // 彻底消除任何子项的外边距干扰，确保间距 100% 由 gap: 8px 唯一定义
+      > * {
+        margin: 0 !important;
+        margin-inline: 0 !important;
+        flex-shrink: 0 !important;
+      }
+    }
+  }
+
+  // 左右翻页/滚动辅助按钮统一磨砂材质
+  .ytChipBarViewModelLeftArrowContainer,
+  .ytChipBarViewModelRightArrowContainer {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+
+    button,
+    yt-icon-button {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 26px !important;
+      height: 26px !important;
+      border-radius: 50% !important;
+      border: none !important;
+      background: var(--bwt-control-fill) !important;
+      color: var(--bwt-text-2) !important;
+      box-shadow: var(--bwt-shadow-1) !important;
+      cursor: pointer !important;
+      transition:
+        transform 200ms ease,
+        color 200ms ease !important;
+
+      &:hover {
+        color: var(--bwt-text-1) !important;
+      }
+    }
+  }
+
+  // 3. 胶囊宿主容器与层级规范化
+  // 严格杜绝任何 8px 方角底衬残留，所有层级圆角一律锁定 999px！
+  :is(
+    chip-bar-view-model,
+    .ytChipBarViewModelHost,
+    chip-view-model,
+    .ytChipViewModelHost,
+    chip-shape,
+    .ytChipShapeHost,
+    yt-chip-cloud-chip-renderer,
+    yt-chip-shape,
+    yt-filter-chip-renderer,
+    #chips.iron-selector > *,
+    iron-selector#chips > *
+  ) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: var(--bwt-control-radius, 999px) !important;
+    margin: 0 !important;
+    margin-inline: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+
+    // 当宿主内部包含真实 button 时，宿主自身透明，避免双层背景与脏边
+    &:has(button) {
+      background: transparent !important;
+      padding: 0 !important;
+    }
+
+    &:focus,
+    &:focus-visible,
+    &:focus-within,
+    &:active {
+      outline: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    &::before,
+    &::after {
+      display: none !important;
+      content: none !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+  }
+
+  // 4. 排序与筛选二级药丸单一真实实体（100% 严格对齐黄色箭头标杆规范）
+  // 无论是内部的 button、链接 a，还是独立 chip-renderer 实体：
+  // 高度 28px、内边距 0 14px、圆角 999px、字阶 13px、磨砂微透底色与平滑 hover 响应！
+  // 严格实施单一实体原则：只有最外层 button/renderer 承担胶囊外观，内部子容器绝不承担圆角与阴影！
+  :is(
+    button.yt-chip-shape-wiz,
+    chip-shape button,
+    chip-view-model button,
+    button.ytChipShapeButtonReset,
+    yt-chip-shape button,
+    a.yt-chip-shape-wiz,
+    a[class*="chip-shape"],
+    yt-sort-filter-sub-menu-renderer button,
+    ytd-channel-sub-menu-renderer button,
+    yt-chip-cloud-chip-renderer:not(:has(button)),
+    yt-filter-chip-renderer:not(:has(button)),
+    yt-chip-shape:not(:has(button))
+  ) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+    line-height: 28px !important;
+    border-radius: var(--bwt-control-radius, 999px) !important;
+    border: none !important;
+    outline: none !important;
+    padding: 0 14px !important;
+    margin: 0 !important;
+    margin-inline: 0 !important;
+    background: var(--bwt-control-fill) !important;
+    box-shadow: var(--bwt-shadow-1) !important;
+    color: var(--bwt-text-2) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.01em !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    transform: scale(1) !important;
+    transition:
+      transform 220ms cubic-bezier(0.25, 1, 0.5, 1),
+      background 220ms ease,
+      color 200ms ease,
+      box-shadow 260ms cubic-bezier(0.25, 1, 0.5, 1) !important;
+    will-change: transform, box-shadow;
+    backface-visibility: hidden;
+
+    &:first-child,
+    &:first-of-type {
+      margin-left: 0 !important;
+      margin-inline-start: 0 !important;
+    }
+
+    &:focus {
+      outline: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    // 键盘导航无障碍焦点环：呈现主题色描边轮廓，杜绝原生生硬黑/白方块
+    &:focus-visible {
+      outline: none !important;
+      border: none !important;
+      box-shadow:
+        0 0 0 2px var(--bwt-theme-color-50),
+        var(--bwt-shadow-2) !important;
+    }
+
+    // 禁用状态
+    &:disabled,
+    &[aria-disabled="true"],
+    &[disabled] {
+      opacity: 0.45 !important;
+      cursor: not-allowed !important;
+      transform: none !important;
+      pointer-events: none !important;
+      box-shadow: none !important;
+    }
+
+    &::before,
+    &::after {
+      display: none !important;
+      content: none !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    &:hover {
+      background: var(--bwt-fill-2) !important;
+      color: var(--bwt-text-1) !important;
+      box-shadow:
+        0 0 0 2px var(--bwt-fill-2),
+        var(--bwt-shadow-2) !important;
+    }
+
+    &:active {
+      transform: scale(1) !important;
+      background: var(--bwt-fill-2) !important;
+      box-shadow:
+        inset 0 2px 6px rgb(0 0 0 / 16%),
+        var(--bwt-shadow-1) !important;
+    }
+
+    // 胶囊内部图标（例如筛选漏斗图标、搜索放大镜、加号等）：紧凑 16px 居中
+    yt-icon,
+    svg {
+      width: 16px !important;
+      height: 16px !important;
+      min-width: 16px !important;
+      max-width: 16px !important;
+      color: inherit !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+      margin: 0 !important;
+      vertical-align: middle !important;
+    }
+
+    // 当胶囊同时包含图标与文本时，图标右侧留出 6px 间隙
+    &:has(yt-icon, svg):has(span:not(:empty), yt-formatted-string:not(:empty), [class*="text"]:not(:empty)) {
+      yt-icon,
+      svg {
+        margin-right: 6px !important;
+      }
+    }
+
+    // 纯图标胶囊：保持 28px 正圆胶囊
+    &:is(:has(yt-icon:only-child), :has(svg:only-child)):not(
+        :has(span:not(:empty), yt-formatted-string:not(:empty), [class*="text"]:not(:empty))
+      ) {
+      width: 28px !important;
+      min-width: 28px !important;
+      max-width: 28px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+
+      yt-icon,
+      svg {
+        margin: auto !important;
+      }
+    }
+  }
+
+  // 5. 药丸内部所有子节点（button 内部的 .ytChipShapeChip、文字容器、图标）：彻底清空背景与内边距，完全继承单层药丸属性
+  button.yt-chip-shape-wiz *,
+  chip-shape button *,
+  chip-view-model button *,
+  .ytChipShapeChip *,
+  yt-chip-cloud-chip-renderer:not(:has(button)) * {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: inherit !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    letter-spacing: inherit !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  // 药丸内部所有子容器（包含 .ytChipShapeChip、文字容器等）：彻底清空背景与阴影，强制 border-radius: 0，杜绝任何内部正圆形成！
+  button.yt-chip-shape-wiz .ytChipShapeChip,
+  chip-shape button .ytChipShapeChip,
+  chip-view-model button .ytChipShapeChip,
+  .ytChipShapeChip {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+  }
+
+  // 彻底消灭 Filter Chips 胶囊内的原生点击波纹、触摸反馈与白色圆圈 (严格限定在 Chip 容器内，绝不污染全站视频卡片与按钮)
+  :is(
+      chip-shape,
+      chip-view-model,
+      yt-chip-cloud-chip-renderer,
+      yt-filter-chip-renderer,
+      ytd-feed-filter-chip-bar-renderer
+    )
+    :is(
+      yt-touch-feedback-shape,
+      [class*="touch-feedback"],
+      yt-interaction,
+      [class*="interaction"],
+      paper-ripple,
+      tp-yt-paper-ripple,
+      [class*="ripple"],
+      .fill,
+      [class*="stroke"],
+      [class*="FocusRing"],
+      [class*="focus-ring"],
+      [class*="Overlay"]
+    ) {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    max-width: 0 !important;
+    max-height: 0 !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transform: scale(0) !important;
+  }
+
+  // 严禁胶囊及内部任何节点利用伪元素生成圆圈描边或蒙层
+  :is(
+    chip-shape,
+    chip-view-model,
+    yt-chip-shape,
+    yt-chip-cloud-chip-renderer,
+    yt-filter-chip-renderer,
+    .ytChipShapeChip
+  ) {
+    &::before,
+    &::after,
+    *::before,
+    *::after {
+      content: none !important;
+      display: none !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+  }
+
+  // 6. 二级药丸选中激活态：与 .bwt-pill--active 对齐（主题色实底 + 外发光胶囊）
+  // 严格杜绝 .ytChipShapeChip 成为选中主体！只对外层交互容器 button/renderer 生效！
+  // 只按「按钮自身带选中标记」命中：现行 DOM 里选中的 chip 按钮自身带 aria-selected="true"。
+  // 第三百五十八轮删去了「祖先选中或 :has(选中后代) 再找里面的按钮」那一支：祖先里含任意 button、
+  // 且后面接 * 后代，每次样式更新都要对整页逐个元素回溯祖先做 :has() 判断，频道页滚动时单次重算约 160ms
+  #{$bwt-chip-selected-hosts} {
+    position: relative !important;
+    z-index: 5 !important;
+    background: var(--bwt-segmented-active-bg, var(--bwt-theme-color)) !important;
+    color: var(--bwt-segmented-active-text, #ffffff) !important;
+    font-weight: 600 !important;
+    border: none !important;
+    outline: none !important;
+    border-radius: var(--bwt-control-radius, 999px) !important;
+    box-shadow: var(--bwt-glow-near), var(--bwt-glow-far) !important;
+
+    // 选中态内部所有子节点（无论是否为 .ytChipShapeChip 或 span/div）绝不允许有任何阴影、边框与圆角！
+    *,
+    *::before,
+    *::after,
+    :is(.ytChipShapeChip, .ytChipShapeOnlyTextPadding, .yt-chip-shape-wiz__text, yt-formatted-string, span, div) {
+      color: var(--bwt-segmented-active-text, #ffffff) !important;
+      font-weight: 600 !important;
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    &:hover {
+      background: var(--bwt-segmented-active-bg, var(--bwt-theme-color)) !important;
+      color: var(--bwt-segmented-active-text, #ffffff) !important;
+      outline: none !important;
+      border: none !important;
+      box-shadow: var(--bwt-glow-near), var(--bwt-glow-far) !important;
+    }
+
+    &:active {
+      transform: scale(1) !important;
+      box-shadow: var(--bwt-glow-active) !important;
+    }
+  }
+
+  // 7. 暗色主题下全站第一排 Tab 选中态辉光适配（二级胶囊已由第 6 节 --bwt-glow-* 令牌自动响应深浅主题）
+  @at-root :is(html.dark, html[dark], [dark])#{&} {
+    :is(
+      tp-yt-paper-tab:is(.iron-selected, [aria-selected="true"]),
+      yt-tab-shape:is(.iron-selected, [aria-selected="true"], .yt-tab-shape-wiz--tab-selected, [tab-selected])
+    ) {
+      box-shadow: var(--bwt-glow-near), var(--bwt-glow-far) !important;
+
+      *,
+      *::before,
+      *::after,
+      :is(.ytChipShapeChip, .ytChipShapeOnlyTextPadding, .yt-chip-shape-wiz__text, yt-formatted-string, span, div) {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+
+      &:hover {
+        box-shadow: var(--bwt-glow-near), var(--bwt-glow-far) !important;
+      }
+    }
+  }
+}

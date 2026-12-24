@@ -1,0 +1,96 @@
+{
+  "name": "bewlytube",
+  "displayName": "BewlyTube",
+  "type": "module",
+  "version": "0.9.0",
+  "private": true,
+  "packageManager": "bun@1.4",
+  "description": "A Bewly-styled makeover for YouTube.",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/stardryjun/BewlyTube",
+  "scripts": {
+    "dev": "bun run clear && concurrently \"bun run dev:prepare\" \"bun run dev:js\" \"bun run dev:bg\"",
+    "dev:prepare": "bun scripts/prepare.ts",
+    "dev:js": "bun run build:js -- --mode development",
+    "dev:bg": "tsup --watch ./src",
+    "build": "cross-env NODE_ENV=production bun run clear && cross-env NODE_ENV=production bun run build:prepare && cross-env NODE_ENV=production bun run build:js && cross-env NODE_ENV=production bun run build:bg",
+    "build:prepare": "bun scripts/prepare.ts",
+    "build:js": "vite build --config vite.config.content.ts",
+    "build:bg": "tsup",
+    "pack": "cross-env NODE_ENV=production bun run pack:zip",
+    "pack:zip": "rimraf extension.zip && jszip-cli add extension/* -o ./extension.zip",
+    "start:chromium": "web-ext run --source-dir ./extension --target=chromium",
+    "clear": "rimraf extension/dist 'extension.*'",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "test": "vitest run",
+    "typecheck": "vue-tsc",
+    "audit:styles": "bun scripts/audit-styles.ts",
+    "postinstall": "bunx simple-git-hooks",
+    "knip": "knip"
+  },
+  "dependencies": {
+    "pinia": "2.1.7",
+    "vue-i18n": "9.13.1"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "2.21.1",
+    "@ffflorian/jszip-cli": "3.6.3",
+    "@iconify/json": "2.2.219",
+    "@intlify/unplugin-vue-i18n": "4.0.0",
+    "@rollup/plugin-replace": "5.0.7",
+    "@types/fs-extra": "11.0.4",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "20.14.2",
+    "@types/webextension-polyfill": "0.10.7",
+    "@unocss/preset-attributify": "0.61.0",
+    "@vitejs/plugin-vue": "5.0.5",
+    "@vue/compiler-sfc": "3.5.18",
+    "@vue/language-core": "3.0.4",
+    "@vueuse/core": "10.11.0",
+    "chokidar": "3.6.0",
+    "concurrently": "^9.2.1",
+    "cross-env": "7.0.3",
+    "eslint": "9.4.0",
+    "eslint-plugin-format": "0.1.2",
+    "eslint-plugin-simple-import-sort": "12.1.0",
+    "fs-extra": "11.2.0",
+    "js-yaml": "^5.4.2",
+    "jsdom": "24.1.0",
+    "knip": "5.19.0",
+    "kolorist": "1.8.0",
+    "lint-staged": "15.2.7",
+    "postcss": "8.5.28",
+    "postcss-selector-parser": "6.1.4",
+    "rimraf": "5.0.7",
+    "sass": "1.77.5",
+    "simple-git-hooks": "2.11.1",
+    "terser": "5.31.1",
+    "tsup": "8.1.0",
+    "typescript": "5.8.3",
+    "unocss": "0.59.4",
+    "unplugin-auto-import": "0.17.6",
+    "vite": "5.3.6",
+    "vitest": "1.6.1",
+    "vue": "3.4.27",
+    "vue-tsc": "3.0.4",
+    "web-ext": "8.1.0",
+    "webext-bridge": "5.0.5",
+    "webextension-polyfill": "0.12.0"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "bun lint-staged"
+  },
+  "lint-staged": {
+    "*": "eslint --fix"
+  },
+  "webExt": {
+    "run": {
+      "keepProfileChanges": true,
+      "chromiumProfile": "./web-ext-profile",
+      "startUrl": [
+        "https://www.youtube.com/"
+      ]
+    }
+  }
+}

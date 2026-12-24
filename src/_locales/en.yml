@@ -1,0 +1,308 @@
+common:
+  loading: Loading…
+  undo: UNDO
+  view: no view | {count} view | {count} views
+  year: year ago | years ago
+  month: month ago | months ago
+  week: week ago | weeks ago
+  day: day ago | days ago
+  hour: hour ago | hours ago
+  minute: minute ago | minutes ago
+  second: second ago | seconds ago
+  load_more: Load more
+  try_again: Try again
+  clear: Clear
+  save: Save
+  remove: Remove
+  checking: Checking…
+  prev_page: Previous page
+  next_page: Next page
+  page_of: Page {page} of {total}
+  jump_to_page: Click to type a page number
+  views: '{n} views'
+  close: Close
+
+app:
+  name: BewlyTube
+  dock_home: Home
+  dock_search: Search
+  dock_subscriptions: Subscriptions
+  dock_playlists: Playlists
+  dock_liked: Liked videos
+  dock_history: History
+  dock_watch_later: Watch later
+  dock_more: More
+  dock_downloads: Downloads
+  dock_expand: Expand dock
+  dock_collapse: Collapse dock
+  pin_dock: Pin dock
+  auto_hide_dock: Automatically hide the dock
+
+top_bar:
+  logo_home: BewlyTube Home
+  light_mode: Light Mode
+  dark_mode: Dark Mode
+  toggle_dark: Toggle Dark Mode
+  settings: Settings
+  create: Create
+  upload_video: Upload video
+  go_live: Go live
+  create_post: Create post
+  notifications: Notifications
+
+account:
+  title: Account
+  sign_in: Sign in
+  sign_out: Sign out
+  your_channel: My channel
+  view_channel: View your channel
+  google_account: Google account
+  studio: YouTube Studio
+  purchases_and_memberships: Purchases and memberships
+  switch_account: Switch account
+  youtube_settings: YouTube Settings
+  your_data: Your data in YouTube
+  language: Language
+  restricted_mode: Restricted Mode
+  restricted_mode_off: Off
+  restricted_mode_on: On
+  location: Location
+  keyboard_shortcuts: Keyboard shortcuts
+  help: Help
+  feedback: Send feedback
+  subscribers: Subscribers
+  followers: Followers
+  views: Views
+
+home:
+  popular: Popular
+  trending: Trending
+  recommend: Recommend
+  recommend_disabled: Recommended feed
+  refresh: Refresh
+  back_to_top: Back to top
+  layout_adaptive: Adaptive grid
+  layout_two_columns: Two columns
+  layout_single_column: Single column
+  all_categories: All
+  empty: Nothing to show here yet.
+
+search_bar:
+  placeholder: Search YouTube
+  not_found: Sorry, this page isn't available.
+  history_title: Search History
+  clear_history: Clear search history
+  voice: Voice search
+
+settings:
+  close: Close
+  nav_general: General
+  nav_desktop_dock: Desktop & Dock
+  nav_appearance: Appearance
+  nav_pages: BewlyTube Pages
+  nav_about: About
+
+  general:
+    group_search: Search Bar
+    group_links: Link Opening Behavior
+    group_language: Language
+    language_title: Language
+    language_desc: Select the interface language
+    language_en: English
+    language_zh_cn: 简体中文
+    open_top_bar_links_in: Top bar link opening behavior
+    open_search_results_in: Search bar link opening behavior
+    link_mode_new_tab: New tab
+    link_mode_current_tab: Current tab
+    home_video_open_title: Home video link opening behavior
+    home_video_open_desc: Videos in the home page grid
+    video_open_title: Other video link opening behavior
+    video_open_desc: Video cards outside the home page
+    search_history_title: Show search history
+    search_history_desc: Show recent searches under the search bar
+    group_backup: Import & Export
+    export_settings_title: Export Settings
+    export_settings_desc: Export current settings as a JSON file (excludes search history)
+    export_settings_button: Export
+    import_settings_title: Import Settings
+    import_settings_desc: Restore settings from an exported JSON file
+    import_settings_button: Import
+    import_done: Imported {applied} settings
+    import_done_skipped: Imported {applied} settings, skipped {skipped} invalid entries
+    import_failed_invalid_json: 'Import failed: invalid JSON file'
+    import_failed_not_bewlytube: 'Import failed: not a BewlyTube settings file'
+
+  desktop_dock:
+    group_top_bar: Top Bar
+    top_bar_icon_badges_title: Icon badges
+    top_bar_icon_badges_desc: Unread badge style for top bar icons
+    top_bar_icon_badges_opt_number: Number
+    top_bar_icon_badges_opt_dot: Dot
+    top_bar_icon_badges_opt_none: Do not show
+    group_dock: Dock
+    group_dock_items: Dock content adjustment
+    dock_items_desc: Toggle items and drag to reorder
+    dock_items_reset_order: Reset order
+    dock_item_drag_hint: Drag to reorder
+    dock_item_in_more_panel: Shown on the "More" page
+    dock_position: Dock position
+    dock_position_left: Left
+    dock_position_right: Right
+    dock_position_bottom: Bottom
+    auto_hide_dock_title: Automatically hide the dock
+    auto_hide_dock_desc: Hide the dock at the screen edge and reveal on hover
+    half_hide_dock_title: Half-hide dock
+    half_hide_dock_desc: Keep part of the dock visible and reveal on hover
+    hide_light_dark_switch: Disable light / dark mode switcher
+    auto_hide_top_bar_title: Automatically hide the top bar
+    auto_hide_top_bar_desc: Hide the top bar when scrolling down
+    separate_back_to_top: Separate Back to Top and Refresh Buttons
+    separate_back_to_top_desc: Keep the refresh button visible and show Back to Top after scrolling
+    undo_refresh_title: Enable Undo Refresh Button
+    undo_refresh_desc: Show an undo button after refreshing
+    disable_glow_title: Disable glowing effect
+    disable_glow_desc: Disable theme color glow on the dock, navigation, and active items
+
+  appearance:
+    group_glass: Frosted Glass & Performance
+    group_effects: Effects
+    group_theme: Theme
+    theme_title: Theme
+    theme_desc: Choose light, dark, or follow system
+    theme_light: Light
+    theme_dark: Dark
+    theme_auto: Auto
+    theme_color_title: Theme color
+    theme_color_desc: Pick a preset color or use the last swatch for a custom color
+    custom_color: Custom color ({color})
+    preset_youtube_red: YouTube Red
+    preset_water_lily: Water Lily
+    preset_sunrise: Sunrise
+    preset_haystack: Haystack
+    preset_lily_pad: Lily Pad
+    preset_pond: Pond
+    preset_seine: Seine
+    preset_iris: Iris
+    preset_wisteria: Wisteria
+    preset_london_fog: London Fog
+    corner_title: Corner style
+    corner_desc: Adjust overall corner roundness
+    corner_round: Round
+    corner_rounded: Rounded
+    corner_square: Square
+    disable_frosted_glass_title: Disable frosted glass effect
+    disable_frosted_glass_desc: Disable background blur on the top bar, dock, and dialogs
+    global_frosted_title: Global frosted glass effect
+    global_frosted_desc: When disabled, the top bar, dock, and settings use solid backgrounds while popups stay frosted
+    reduce_frosted_title: Reduce the intensity of the frosted glass blur
+    reduce_frosted_desc: Use a lighter blur with higher transparency
+    disable_shadows: Disable shadow
+    search_hero_youtube_title: Use YouTube logo on search overlay
+    search_hero_youtube_desc: Show the YouTube logo above the search box
+    group_search_overlay: Search Bar
+    group_background: Wallpaper
+    gradient_top_bar_title: Show theme color gradient in top bar
+    gradient_top_bar_desc: Overlay a theme color gradient on the top bar
+    gradient_background_title: Use a gradient theme color as the background
+    gradient_background_desc: Add a theme color gradient at the top of the page
+    wallpaper_title: Wallpaper mode
+    wallpaper_desc: Use an image URL or local image as the background
+    wallpaper_mode_none: Off
+    wallpaper_mode_url: By URL
+    wallpaper_mode_local: Local image
+    wallpaper_url_placeholder: Enter an image URL starting with https://
+    wallpaper_upload: Choose image
+    wallpaper_replace: Replace image
+    wallpaper_remove: Remove
+    wallpaper_error_bad_url: URL must start with http:// or https://
+    wallpaper_error_not_image: Unable to read this image file
+    wallpaper_error_too_large: Image exceeds 30 MB; please choose a smaller file
+    wallpaper_mask_title: Wallpaper masking opacity
+    wallpaper_mask_desc: Higher values improve text readability
+    wallpaper_blur_title: Wallpaper blur intensity
+    search_overlay_blur_title: Background blurs when the search bar is focused
+    search_overlay_blur_desc: Blur the background page when the search overlay is open
+    search_overlay_dim_title: Background darkens when the search bar is focused
+    search_overlay_dim_desc: Dim (dark mode) or lighten (light mode) the background when searching
+    search_overlay_logo_title: Logo visibility
+    search_overlay_logo_desc: Show the logo above the search box
+    group_font: Font
+    customize_font_title: Customize font
+    customize_font_desc: Replace the page and UI font (player captions unaffected); presets prefer locally installed fonts
+    customize_font_opt_default: Default
+    customize_font_opt_preset: Recommended
+    customize_font_opt_custom: Custom
+    font_preset_lxgw_wenkai: LXGW WenKai
+    font_preset_geist: Geist
+    font_preset_geist_pixel: Geist Pixel
+    font_preset_newsreader: Newsreader
+    font_source_local: Local font
+    font_source_cdn: CDN
+    font_weight_title: Font weight
+    font_weight_desc: Adjust text weight (some fonts only include a single weight)
+    font_weight_default: Default
+    font_weight_300: Light (300)
+    font_weight_400: Regular (400)
+    font_weight_500: Medium (500)
+    font_weight_600: SemiBold (600)
+    font_weight_700: Bold (700)
+    font_size_scale_title: Font size scale
+    font_size_scale_desc: Scale page and UI text size proportionally
+    font_family_placeholder: Enter local font names separated by commas, e.g. "LXGW WenKai", Inter
+    font_family_hint: Use fonts installed on your system, falling back in order; leave empty for default
+    font_family_preview_label: Preview
+    font_family_preview_sample: BewlyTube · The quick brown fox jumps over 0123456789
+    group_custom_css: Customize CSS
+    custom_css_title: Customize CSS
+    custom_css_desc: If you are unfamiliar with CSS, please do not modify it to avoid display issues
+    custom_css_placeholder: Enter custom CSS (applies on blur)
+
+  pages:
+    group_pages: Home
+    default_home_tab: Default home tab
+    tab_popular: Popular
+    tab_trending: Trending
+    default_grid_layout: Default grid layout
+    layout_adaptive: Adaptive grid
+    layout_two_columns: Two columns
+    layout_single_column: Single column (list)
+    use_original_home_title: Use the original YouTube page
+    use_original_home_desc: Disable the redesign and restore the original YouTube page
+    home_columns_title: Videos per row on Home
+    home_columns_desc: Auto adjusts based on window width
+    home_columns_auto: Auto
+    home_columns_n: '{n}'
+    takeover_home_title: Take the home page over completely
+    takeover_home_desc: Off keeps YouTube's own feed with our top bar and Dock floating above it — works without any API. On swaps it for BewlyTube's own dedicated feed.
+    hover_carousel_title: Thumbnail carousel on hover
+    hover_carousel_desc: After hovering a card for a second, cycle through that video's other frames
+
+  about:
+    version: Version {version}
+    desc: A Bewly-styled redesign extension for YouTube, inspired by {link}.
+    desc_link: BewlyBewly! Ave Mujica
+    repository: GitHub repository
+    issues: Report a bug
+    policy: Privacy policy
+    disclaimer: BewlyTube is independently maintained. It is not an official project of BewlyBewly, Ave Mujica, YouTube or Google.
+    privacy: Settings, search history and local wallpapers stay in your browser. Search suggestions send typed text to Google. Your browser loads online fonts and remote wallpapers as needed.
+    credits_title: Credits
+
+more:
+  title: More
+  downloads_desc: Offline downloads (YouTube Premium required)
+  report_history: Report history
+  report_history_desc: View reports you have submitted on YouTube
+  products_title: More from YouTube
+  product_premium: YouTube Premium
+  product_premium_desc: Ad-free, offline downloads, background play
+  product_music: YouTube Music
+  product_music_desc: Music streaming service
+  product_kids: YouTube Kids
+  product_kids_desc: Dedicated app for kids
+  product_tv: YouTube TV
+  product_tv_desc: Live TV service (US)
+  product_studio: YouTube Studio
+  product_studio_desc: Manage your channel and videos
+  product_help: YouTube Help
+  product_help_desc: Official help center

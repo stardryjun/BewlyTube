@@ -1,0 +1,1190 @@
+// ── 播放页专用外壳接管与避让样式 (watchPage.scss) ──
+//
+// ⚠️ 播放器是 YouTube 原生的，无法迁移出 ytd-app。
+// 因此播放页采用外壳接管模式（.bewlytube-shell）：
+// 顶栏和左侧栏归 BewlyTube 渲染，播放器、评论、推荐信息流保留原生。
+
+@property --bwt-shell-inset-left {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --bwt-dock-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 68px;
+}
+
+html.bewlytube-shell:not(.bewlytube-original) {
+  // 播放页 #below（简介、评论区）与 #secondary（右侧推荐栏）原生带 view-transition-name（metadata / secondary-column），
+  // 带该属性的元素是 backdrop root：里面的毛玻璃（评论排序下拉、右栏筛选等）只能采到它内部，实测把模糊开到 60px 与关掉像素相同。
+  // 去掉这两处的名字，代价是视频之间切换时简介区与右栏的形变过渡动画不再播放（第三百七十二轮）。
+  // #player-container 保留：播放器内弹层本就只需糊播放器画面，且要保留播放器尺寸切换动画
+  ytd-watch-flexy #below,
+  ytd-watch-flexy #secondary {
+    view-transition-name: none !important;
+  }
+
+  // Dock 会压住内容左边（实测 #player 在 x=16，而常驻 Dock 占 12~68）。
+  // 让位规则跟 .content 一致：常驻让 72px、启用隐藏让 0px。
+  // 两个容器都要写：播放页的内容装在 ytd-watch-flexy 里，
+  // 首页及频道页等浏览内容装在 ytd-browse 里。
+  // 统一由根祖先统领让位与平滑缓动，确保大头部与下半部内容作为刚体整体平滑避让，步调 100% 绝对一致
+  ytd-watch-flexy,
+  ytd-browse,
+  ytd-search,
+  ytd-shorts {
+    padding-left: var(--bwt-shell-inset-left, 0px) !important;
+    padding-right: var(--bwt-shell-inset-right, 0px) !important;
+    padding-bottom: var(--bwt-shell-inset-bottom, 0px) !important;
+    box-sizing: border-box !important;
+    transition:
+      padding-left 320ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      padding-right 320ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      padding-bottom 320ms cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+  }
+
+  // 原生新版播放页布局（右侧固定竖栏「更多视频 / 说明 / 评论」，ytd-watch-flexy 带 fixed-default-panels，第 575 轮）：
+  // 原生把左右两栏的顶部内边距设为 0、竖栏定位在 top: 56px，配合的是原生 56px 高、带底色的顶栏。
+  // 我们的顶栏 64px 且是毛玻璃，播放器顶边贴着顶栏、竖栏顶部压在顶栏下面。
+  // 两栏顶部留 12px（与旧版布局 reduced-top-margin 的值相同）。竖栏第 576 轮起不显示（见下一段）
+  ytd-watch-flexy[fixed-default-panels] {
+    #primary.ytd-watch-flexy,
+    #secondary.ytd-watch-flexy {
+      padding-top: var(--ytd-margin-3x, 12px) !important;
+    }
+  }
+
+  // 新布局展开面板（提问 / 说明 / 评论等）时（第 576 轮）：原生把 #secondary 改为 position: fixed、左右 0 的整宽容器，
+  // 内容由 flex 排到播放器右侧。下面「播放页侧栏让位」两条按侧栏宽度写死的 width 把容器压窄，原生 margin: 0 auto
+  // 又把它居中，实测提问面板落在 x=562、盖在播放器上。这些状态下宽度交还原生（选择器同原生那条规则）。
+  // 原生高度为 100vh − 顶栏高，再加上面 12px 顶部内边距，面板底部超出视口；改为 border-box、底部同样留 12px
+  ytd-watch-flexy[split-scroll]:is([fixed-panel-expanded], [fixed-panel-watch-next], [side-rail-dismissible-panels])
+    #secondary.ytd-watch-flexy {
+    width: unset !important;
+    box-sizing: border-box !important;
+    padding-bottom: var(--ytd-margin-3x, 12px) !important;
+    // 原生没写 top（取文档流位置），高度按 --ytd-masthead-height 算；顶栏自动隐藏时高度变成整屏、位置却不动，
+    // 面板底部超出视口 64px。改为跟着顶栏偏移量：隐藏时上移到窗口顶、高度同步
+    top: var(--bwt-top-bar-offset, 64px) !important;
+    height: calc(100vh - var(--bwt-top-bar-offset, 64px)) !important;
+    transition:
+      top 300ms ease,
+      height 300ms ease !important;
+  }
+
+  // 右侧固定竖栏不显示（第 576 轮，仓库所有者：把原生的右侧竖栏处理掉）。原生用 --ytd-watch-flexy-fixed-side-menu-width
+  // （side-rail-with-border 时为边距 + 61px）给它留位；改为只留原生页边距（16px），否则右栏贴到窗口右缘。
+  // 「更多视频」即默认右栏，「说明」「评论」在主栏下方，「提问」由 watchAskButton.ts 放进操作栏
+  ytd-watch-flexy {
+    --ytd-watch-flexy-fixed-side-menu-width: var(--ytd-watch-flexy-horizontal-page-margin, 16px) !important;
+
+    #fixed-side-menu {
+      display: none !important;
+    }
+  }
+
+  // 竖栏让出的宽度给右栏（第 577 轮，仓库所有者：去掉竖栏后右边的推荐视频依然被挤占）。原生按「有竖栏」算侧栏宽度
+  // （写在 ytd-watch-flexy 行内的 --ytd-watch-flexy-sidebar-width，1500 宽窗口实测 334px），竖栏去掉后空出的 61px
+  // 全被 flex 伸缩的主栏吃掉（播放器 1003 → 1087px）。这里把原生值先存进 --bwt-native-sidebar-width，
+  // 再在 #columns 上重新定义侧栏宽度 = 原生值 + 61px（竖栏本身宽度；它的边距由上面改为页边距保留），
+  // 右栏、展开面板与原生按这个变量算的宽度都跟着变；原生窗口缩放 / 视频比例变化重算时同样跟随。
+  // 不能在 ytd-watch-flexy 上直接改写同名变量：自引用会成为循环、整个变量失效
+  ytd-watch-flexy[show-fixed-side-menu] {
+    --bwt-native-sidebar-width: var(--ytd-watch-flexy-sidebar-width);
+
+    > #columns {
+      --ytd-watch-flexy-sidebar-width: calc(var(--bwt-native-sidebar-width) + 61px);
+    }
+  }
+
+  // 操作栏里的「提问」代理按钮：与同一栏「保存」「下载」同为 40px 方钮、间距 8px，外观由按钮上照抄的原生类名
+  // 与 nativeControls.scss 第 2 节决定
+  .bwt-ask-action {
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: top;
+
+    // 图标：mingcute sparkles-2 遮罩（nativeIcons.scss 的 --bwt-native-mask-*，与同栏线条图标统一）；
+    // 提问面板打开时（aria-pressed）换实心、主题色
+    // 照抄的类名会带上左右 16px 内边距（文字按钮的规格），40px 宽的按钮里图标只剩 8px、只露出一半（第 577 轮）；
+    // 同栏「保存」由它外层的原生组件去掉了这层内边距，这里自己去掉并居中
+    > button {
+      justify-content: center !important;
+      padding: 0 !important;
+    }
+
+    .ytSpecButtonShapeNextIcon {
+      flex: none !important;
+      width: 24px !important;
+      height: 24px !important;
+      background-color: currentcolor;
+      mask: var(--bwt-native-mask-sparkles-2-line) center / 24px no-repeat;
+    }
+
+    > button[aria-pressed="true"] {
+      color: var(--bwt-theme-color) !important;
+
+      .ytSpecButtonShapeNextIcon {
+        mask-image: var(--bwt-native-mask-sparkles-2-fill);
+      }
+    }
+  }
+
+  // 右栏推荐里的 Shorts 货架（第 575 轮，docs/11「一」第 9 项）：与历史页同一原因（见 index.scss bwt-reel-shelf-row），
+  // 6 张竖着叠成一列、右侧留白。右栏实测 320px 宽（窗口 1485px），一屏 3 张时每张只有 96px，改为一屏 2 张
+  ytd-watch-flexy #secondary ytd-reel-shelf-renderer {
+    @include bwt-reel-shelf-row(2, 4px); // 右栏贴着窗口右侧，箭头收在列表里
+  }
+
+  // Shorts 页的两个绝对定位层不吃上面那条 padding（第四百七十轮）：
+  // 评论等面板的容器 #shorts-panel-container 原生是 width: 100% 且不写 left，left 落在 padding 内侧、宽度却仍是整页，
+  // 让位多少就向右溢出多少（实测 Dock 让位 14px 时容器 14～1514，页面出现横向滚动条，面板右缘压到右侧导航列下）。
+  // 改为左右都按让位量收进来；右侧上一个 / 下一个所在的导航列同样按右侧让位收进来，并去掉原生白底（外壳页面底不是白色）
+  ytd-shorts {
+    > #shorts-panel-container {
+      left: var(--bwt-shell-inset-left, 0px) !important;
+      right: var(--bwt-shell-inset-right, 0px) !important;
+      width: auto !important;
+    }
+
+    > .navigation-container {
+      right: var(--bwt-shell-inset-right, 0px) !important;
+      background: transparent !important;
+    }
+
+    // 面板外层 #anchored-panel 原生自带 1px 描边 + 12px 圆角，里面的面板已有外壳的发丝描边 + 18px 圆角，
+    // 叠在一起成了两圈圆角（第四百七十一轮）。外层只做定位，去掉描边，圆角跟里面一致
+    #anchored-panel {
+      border: none !important;
+      border-radius: 18px !important;
+    }
+
+    // 「使用了此音效的更多视频」面板（点 Shorts 操作栏最下方的作者头像 / 音效封面打开，第四百七十三轮）：
+    // 面板里是一个 ytd-rich-grid-renderer，common.scss 给首页写的网格规则（每列至少 290px）漏进来，
+    // 480px 宽的面板里只排出一列，Shorts 卡片保持原生 153px 宽挤在左边、还向左溢出面板 8px。
+    // 这里改为三列等宽、左右与面板表头同为 16px 内边距，卡片撑满格子、圆角走令牌。
+    ytd-engagement-panel-section-list-renderer ytd-rich-grid-renderer #contents.ytd-rich-grid-renderer {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      padding: 0 16px 16px !important;
+    }
+
+    ytd-engagement-panel-section-list-renderer ytd-rich-grid-renderer #contents > ytd-rich-item-renderer {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+
+      ytm-shorts-lockup-view-model-v2,
+      ytm-shorts-lockup-view-model,
+      .shortsLockupViewModelHostEndpoint {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important; // 压过 common.scss 货架规则给 Shorts 卡片的 min-width: 170px
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+
+      .shortsLockupViewModelHostThumbnailParentContainer {
+        border-radius: var(--bwt-radius, 12px) !important;
+        overflow: hidden !important;
+      }
+    }
+
+    // 网格后面的「探索更多音效」等整行区块（ytd-rich-section-renderer）跨满三列，宽度不超出面板
+    ytd-engagement-panel-section-list-renderer ytd-rich-grid-renderer #contents > ytd-rich-section-renderer {
+      grid-column: 1 / -1 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      margin: 8px 0 0 !important;
+
+      > #content {
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+    }
+
+    // 表头里的「保存」等按钮：与操作栏同一平涂灰底 + 轻投影（nativeControls.scss 2b 节）
+    ytd-engagement-panel-section-list-renderer yt-flexible-actions-view-model .ytSpecButtonShapeNextTonal {
+      background-color: var(--bwt-control-fill) !important;
+      box-shadow: var(--bwt-shadow-1) !important;
+
+      &:hover {
+        background-color: var(--bwt-fill-2) !important;
+      }
+    }
+  }
+
+  // 播放页侧栏让位自适应：
+  // 由 --bwt-shell-inset-left / right 动态驱动侧栏收缩，无论 Dock 在左、右均能精确避让，坚决杜绝右/底侧模式下左侧仍被强推 72px！
+  ytd-watch-flexy #secondary {
+    width: calc(
+      var(--ytd-watch-flexy-sidebar-width, 426px) - var(--bwt-shell-inset-left, 0px) - var(--bwt-shell-inset-right, 0px)
+    ) !important;
+    transition: width 320ms cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+  }
+
+  // 播放页的让位要让侧栏承担，不要压视频：
+  // 上面那条 padding 会把 ytd-watch-flexy 的内容区压窄 72px，而 #primary（视频）
+  // 是 flex: 1 1 ~0 —— 它和侧栏一起缩，所以 pin 一下视频就小一圈。
+  // 修法：让侧栏同时窄掉同样的宽度，保证 #primary 空间不变，视频尺寸纹丝不动。
+  ytd-watch-flexy #secondary {
+    width: calc(
+      var(--ytd-watch-flexy-sidebar-width) - var(--bwt-shell-inset-left, 0px) - var(--bwt-shell-inset-right, 0px)
+    ) !important;
+    transition: width 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  // ── 播放页侧栏推荐筛选胶囊规范 (Related Filter Chips) ──
+  // 彻底解决：
+  // 1. 胶囊扩散开的光晕被切断（内部滚动容器给予充足对称的 20px 发光空间，自然淡出衰减，彻底杜绝切平长方形）
+  // 2. 彻底粉碎胶囊内部 #chip 原生长方形底色（透明重置），光晕通透居中弥散
+  // 3. 左右按钮重叠与最左最右不自动消失（坚决不强制写 display: flex !important，尊重原生 [hidden] 自动隐藏状态，仅移除生硬渐变大遮罩）
+  // 4. 胶囊超出侧栏或无法滑动（限制 100% 宽度，开启水平平滑滑动与滚轮支持）
+  // 5. 胶囊与下方推荐视频间距不足重叠（16px 呼吸留白）
+  :is(ytd-watch-flexy #secondary, ytd-watch-next-secondary-results-renderer, #related) {
+    // 胶囊外层宿主组件：严格受限于侧栏宽度，禁止横向无界延伸冲出屏幕
+    :is(yt-related-chip-cloud-renderer, chip-bar-view-model, .ytChipBarViewModelHost, yt-chip-cloud-renderer) {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      height: auto !important;
+      // filterChips.scss 给 yt-chip-cloud-renderer 的 min-height: 52px 在侧栏会多撑出 8px（第四百二十六轮）
+      min-height: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      position: relative !important;
+      overflow: visible !important;
+    }
+
+    // 彻底剥离胶囊内部子节点的所有原生长方形背景、边框与硬切圆角
+    :is(
+      #chip,
+      #chip.yt-chip-cloud-chip-renderer,
+      yt-chip-cloud-chip-renderer #chip,
+      yt-filter-chip-renderer #chip,
+      .ytChipShapeChip,
+      .yt-chip-shape-wiz__text
+    ) {
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      border-radius: var(--bwt-control-radius, 999px) !important;
+      height: auto !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    // 真正的横向可滚动容器：开启水平平滑自由滑动，上下留足 14px 保证辉光同心圆润舒展绝无刀切
+    :is(#scroll-container, .ytChipBarViewModelChipBarScrollContainer) {
+      display: block !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      overflow-x: auto !important;
+      overflow-y: visible !important;
+      scroll-behavior: smooth !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-x !important;
+      scrollbar-width: none !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      height: auto !important;
+      min-height: 0 !important;
+      // 光晕缓冲区（第四百二十六轮）：横向可滚动容器的 overflow-y 只能是 auto，光晕出不了它的内边距盒。
+      // 选中态外光晕是 0 4px 30px（--bwt-glow-far），原先上下各 14px 装不下，被切成矩形。
+      // 现在上 28px、下 36px、左 12px 内边距装光晕，再用等量负外边距抵消：胶囊顶边与播放器顶边对齐、
+      // 左边与推荐卡片左边对齐，胶囊与第一张卡片间距 16px（下外边距 -36 + 16）。
+      // 左边只能借 12px（侧栏与主栏间隔约 16px），用遮罩渐隐代替硬切
+      padding: 28px 0 36px 12px !important;
+      margin: -28px 0 -20px -12px !important;
+      width: calc(100% + 12px) !important;
+      max-width: calc(100% + 12px) !important;
+      scroll-padding-left: 12px !important;
+      // 缓冲区盖在播放器边缘与第一张卡片上，本身不接收指针，胶囊自己接收（滚轮从胶囊冒泡仍可横向滚动）
+      pointer-events: none !important;
+      mask-image: linear-gradient(
+        90deg,
+        transparent 0,
+        #000 calc(12px + var(--bwt-chip-fade-left, 0px)),
+        #000 calc(100% - var(--bwt-chip-fade-right, 0px)),
+        transparent 100%
+      ) !important;
+
+      &::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+    }
+
+    // 外层包装层：彻底透明且不产生二次裁剪
+    :is(#chips-wrapper, .ytChipBarViewModelChipBarContent) {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: visible !important;
+    }
+
+    // 内部胶囊排布轨道：强制单行不折行紧凑排列，间距严格保持 8px，垂直正中心居中
+    // 轨道自身预留 padding-right: 24px 与 ::after 物理占位实体，解决 Chromium flex 容器末尾 padding-right 丢失导致末项被切断的顽疾！
+    :is(
+      #chips,
+      iron-selector#chips,
+      #chips.iron-selector,
+      yt-chip-group-shape,
+      .yt-chip-group-shape,
+      .ytChipGroupShapeHost
+    ) {
+      display: inline-flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      width: max-content !important;
+      min-width: 100% !important;
+      // 第四百四十九轮：content-box 时 min-width: 100% 再加 24px 末尾留白，胶囊再少轨道也比容器宽 24px
+      // （实测只有「全部 / 已观看」两颗：轨道 414、容器 390），原生据此判定可滚动、常驻右箭头。
+      // border-box 让留白计入 100% 以内：胶囊少时轨道恰好等宽不溢出，胶囊多时仍按内容排、末尾留白照旧
+      box-sizing: border-box !important;
+      height: 28px !important;
+      gap: 8px !important;
+      padding: 0 24px 0 0 !important; // 轨道自身携带末尾留白，确保 100% 计入滚动宽度
+      margin: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+
+      // 物理末尾占位节点：无论浏览器内核如何计算溢出，强制在末项胶囊后留出充足安全空间
+      &::after {
+        content: "" !important;
+        display: inline-block !important;
+        width: 16px !important;
+        min-width: 16px !important;
+        height: 1px !important;
+        flex-shrink: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+    }
+
+    // 单个胶囊项：禁止被弹性挤压变形，确保自身垂直正中心对齐；末项赋予专属右边距保护
+    :is(
+      yt-chip-cloud-chip-renderer,
+      yt-filter-chip-renderer,
+      chip-shape,
+      chip-view-model,
+      yt-chip-shape,
+      button.yt-chip-shape-wiz,
+      .ytChipShapeHost
+    ) {
+      flex-shrink: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      height: 28px !important;
+      line-height: 28px !important;
+      background: transparent !important;
+      border: none !important;
+      // 第二百一十九轮给末项加的 16px 右边距已删除：新版结构里 chip-shape 是 #chip-shape-container 的唯一子节点，
+      // 每颗胶囊都命中 :last-child，间距变成 8 + 16 = 24px（第四百二十六轮）。末尾留白由轨道 padding-right 与 ::after 负责
+    }
+
+    // 胶囊可点（滚动容器本身 pointer-events: none）
+    #chips > *,
+    .ytChipGroupShapeHost > * {
+      pointer-events: auto !important;
+    }
+
+    // 胶囊栏压在第一张卡片之上，选中态光晕不被卡片盖住
+    yt-related-chip-cloud-renderer {
+      z-index: 3 !important;
+    }
+
+    // 未到两端时为翻页圆钮让出渐隐区，胶囊滑到圆钮下面淡出，不与圆钮文字重叠
+    yt-chip-cloud-renderer:not([at-start]) {
+      --bwt-chip-fade-left: 44px;
+    }
+
+    yt-chip-cloud-renderer:not([at-end]) {
+      --bwt-chip-fade-right: 44px;
+    }
+
+    // 左右翻页/滚动辅助按钮：仅清除原生的生硬黑白大底块遮罩，完全尊重原生隐藏逻辑，绝不强制 display
+    :is(#left-arrow, #right-arrow, .ytChipBarViewModelLeftArrowContainer, .ytChipBarViewModelRightArrowContainer) {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+
+      &::before,
+      &::after {
+        display: none !important;
+        content: none !important;
+        background: transparent !important;
+      }
+    }
+
+    // 翻页圆钮（第四百二十六轮）：与频道页货架翻页钮同材质（--bwt-control-fill + 标准模糊 + 发丝描边 + 轻投影），
+    // 尺寸与胶囊同高 28px，垂直对齐胶囊行、贴侧栏左右边缘（原生是 48×56 的透明框、40px 透明圆钮，比胶囊低 4px）
+    yt-chip-cloud-renderer {
+      #left-arrow,
+      #right-arrow {
+        top: 0 !important;
+        width: 28px !important;
+        height: 28px !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+
+      #left-arrow {
+        left: 0 !important;
+        right: auto !important;
+      }
+
+      #right-arrow {
+        right: 0 !important;
+        left: auto !important;
+      }
+
+      #left-arrow-button,
+      #right-arrow-button,
+      :is(#left-arrow-button, #right-arrow-button) :is(ytd-button-renderer, yt-button-shape) {
+        width: 28px !important;
+        height: 28px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      :is(#left-arrow-button, #right-arrow-button) button {
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        min-height: 28px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        background: var(--bwt-control-fill) !important;
+        backdrop-filter: var(--bwt-filter-glass-1) !important;
+        border: none !important;
+        box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-1) !important;
+        color: var(--bwt-text-1) !important;
+        transition: background 200ms ease !important;
+
+        &:hover {
+          background: var(--bwt-fill-2) !important;
+        }
+
+        :is(.ytSpecButtonShapeNextIcon, yt-icon, .ytIconWrapperHost, .yt-icon-shape, svg) {
+          width: 18px !important;
+          height: 18px !important;
+          margin: 0 !important;
+        }
+      }
+    }
+
+    // 当到达最左端或最右端时，严格遵循原生隐藏状态，杜绝常驻不消失
+    :is(
+      #left-arrow[hidden],
+      #right-arrow[hidden],
+      #left-arrow[aria-hidden="true"],
+      #right-arrow[aria-hidden="true"],
+      #left-arrow.hidden,
+      #right-arrow.hidden,
+      .ytChipBarViewModelLeftArrowContainer[hidden],
+      .ytChipBarViewModelRightArrowContainer[hidden]
+    ) {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    // 规整下方推荐流首项间距，确保 16px 留白纯净透气
+    #items,
+    ytd-item-section-renderer {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+  }
+
+  // ── 播放页播放列表 / 合辑面板（ytd-playlist-panel-renderer）──
+  // 第四百三十三轮外框改为「页面内容卡片」材质；第四百三十四轮（仓库所有者：不够好看、没有像原生一样自适应视频尺寸）重做：
+  // 列表底部渐隐（第四百三十五轮：当前播放行由主题色红框改为封面取色底；第四百三十八轮：外框垫封面毛玻璃、标题区改两行），
+  // 高度改按播放器实际高度（contentScripts/watchPlayerHeight.ts）
+  ytd-playlist-panel-renderer {
+    border-radius: var(--bwt-radius, 12px) !important;
+    overflow: hidden !important;
+
+    // 外框毛玻璃（docs/02 §6 第 39 条，第四百三十八轮）：右栏背后是纯色页面底，玻璃下没有东西可透，看不出毛玻璃质感。
+    // 底下垫一层当前播放视频封面（--bwt-panel-cover，cardHoverTint.ts 按当前播放行写入）放大铺满并按标准模糊，
+    // 上面叠 --bwt-elevated 半透明层 + 发丝描边。两层都画在伪元素上（z-index: -1，容器 isolation 隔离），
+    // 描边放在 ::after：容器自身的 inset 阴影会被负层级伪元素盖住。
+    // 原生是 1px 20% 白边框 + 标题区 #212121、列表区 #0f0f0f 两块不透明底，内层改透明。
+    // 只取面板自身的直接子级：列表项里也有 #container，后代选择器会给每一行套一圈描边
+    > #container {
+      position: relative !important;
+      isolation: isolate;
+      overflow: hidden !important;
+      border: none !important;
+      border-radius: var(--bwt-radius, 12px) !important;
+      background: transparent !important;
+      box-shadow: var(--bwt-shadow-1) !important;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -48px;
+        z-index: -1;
+        pointer-events: none;
+        background: var(--bwt-panel-cover, none) center / cover no-repeat;
+        filter: var(--bwt-filter-glass-1);
+        transition: background-image 0.6s ease;
+      }
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: inherit;
+        background: var(--bwt-elevated);
+        box-shadow: var(--bwt-glass-edge);
+      }
+    }
+
+    // 标题区两行（第四百三十八轮）：第一行标题 + 收起；第二行左「作者 · 2 / 12」、右循环 / 随机 / 更多
+    .header {
+      background: transparent !important;
+      padding: 14px 8px 14px 16px !important;
+      border-bottom: 1px solid var(--bwt-border-color) !important;
+    }
+
+    #header-contents {
+      position: relative !important;
+      cursor: default;
+    }
+
+    #header-top-row {
+      align-items: flex-start !important;
+    }
+
+    // 两行按钮不重叠（第四百四十一轮实测）：按钮行绝对定位在作者行上、高 32px，收起 / 展开按钮在第一行、也高 32px，
+    // 原先第一行到作者行只隔 2px，按钮行顶边比收起按钮底边高约 9px（展开）、17px（收起后第一行变成 20px 高的
+    // 「接下来播放」），收起后悬停 ∨ 实际命中的是下方的「更多」，∨ 的动效不触发。
+    // 改为收起 / 展开按钮与第一行文字垂直居中（向上提），作者行下移，按钮行顶边恰好落在收起按钮底边之下
+    #header-top-row > #trailing-button {
+      margin-top: -3px !important; // 标题行高 26，按钮 32
+    }
+
+    &[collapsed] #header-top-row > #trailing-button {
+      margin-top: -6px !important; // 「接下来播放」行高 20，按钮 32
+    }
+
+    // 只取合集标题；收起后原生显示的「接下来播放：<下一个视频>」也是 h3（#next-video-title），
+    // 第四百三十四轮起被一起放大成 18px 粗体，「接下来播放：」被挤成三行（第四百四十一轮截图）
+    #header-description h3:not(#next-video-title) {
+      font-size: 18px !important;
+      line-height: 26px !important;
+      font-weight: 700 !important;
+      color: var(--bwt-text-1) !important;
+    }
+
+    // 只在原生显示它时（收起后）排版；展开时原生用 hidden 属性隐藏，display: flex !important 会把它顶出来
+    #next-video-title:not([hidden]) {
+      display: flex !important;
+      align-items: baseline !important;
+      gap: 6px !important;
+      font-size: 14px !important;
+      line-height: 20px !important;
+      color: var(--bwt-text-1) !important;
+    }
+
+    #next-label {
+      flex: none !important;
+      white-space: nowrap !important;
+      color: var(--bwt-text-3) !important;
+      font-weight: 400 !important;
+    }
+
+    // 收起后：20 + 14 + 18 = 52，按钮行顶边 27 > ∨ 底边 26（−6 + 32）
+    &[collapsed] #publisher-container {
+      margin-top: 14px !important;
+    }
+
+    // 右侧给三个按钮（3 × 32 + 间隔）让出位置，作者名过长时省略
+    #publisher-container {
+      margin-top: 10px !important; // 26 + 10 + 18 = 54，按钮行顶边 54 + 7 − 32 = 29 = 收起按钮底边（−3 + 32）
+      padding-right: 116px !important; // 3 × 32 + 2 × 4 + 留白
+      align-items: center !important;
+      color: var(--bwt-text-3) !important;
+      font-size: 13px !important;
+    }
+
+    // 原生在作者与进度之间用伪元素画「-」，改为间隔点
+    .index-message-wrapper {
+      margin-left: 0 !important;
+
+      &::before {
+        content: "·" !important;
+        margin: 0 2px !important; // 原生两侧已带空白，再加 2px
+      }
+    }
+
+    yt-formatted-string.index-message {
+      color: var(--bwt-text-3) !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    // 按钮行移到第二行右侧，与作者行垂直居中（32px 按钮对 18px 文字行：下移 7px）
+    #playlist-actions {
+      position: absolute !important;
+      right: 0 !important;
+      bottom: -7px !important;
+      margin: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+    }
+
+    #playlist-actions :is(#start-actions, #end-actions, #playlist-action-menu, #top-level-buttons-computed) {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      margin: 0 !important;
+    }
+
+    // 所有按钮：32px 透明圆钮，悬停出底
+    #playlist-actions button.ytSpecButtonShapeNextHost,
+    #header-top-row > #trailing-button,
+    #playlist-actions #end-actions yt-icon-button#button {
+      width: 32px !important;
+      height: 32px !important;
+      min-width: 32px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      background: transparent !important;
+      color: var(--bwt-text-2) !important;
+      cursor: pointer !important;
+      // 按下缩小与开关切换的底色 / 光晕过渡（第四百四十轮，与 nativeControls.scss 原生按钮同一弹性缓动）
+      transition:
+        transform 300ms var(--bwt-native-motion-ease),
+        background-color 300ms ease,
+        color 200ms ease,
+        box-shadow 600ms ease !important;
+
+      &:hover {
+        background: var(--bwt-fill-2) !important;
+        color: var(--bwt-text-1) !important;
+      }
+
+      &:active {
+        transform: scale(0.88);
+      }
+    }
+
+    // 图标居中（第四百三十九轮）：此前收起 / 更多用 padding 6px（按 20px 图标算），原生 svg 却是 24px，
+    // 循环 / 随机的图标容器设了 20px、svg 仍是 24px 溢出，四个图标中心都比按钮中心偏右下 2px（实测）。
+    // 改为按钮内 flex 居中、图标容器与 svg 统一 20px。
+    // 颜色（第四百四十轮）：第四百三十九轮把 color: inherit 也写给了循环 / 随机按钮本身，盖掉上面的 --bwt-text-2，
+    // 它们从原生外层继承到黑色（实测 rgb(0,0,0)）；更多的 yt-icon 自带 rgb(241,241,241)，与收起不一致。
+    // 改为只有 yt-icon-button 的内层 button、图标与 svg 跟随按钮颜色
+    #header-top-row > #trailing-button > button,
+    #playlist-actions #end-actions yt-icon-button#button > button,
+    #playlist-actions button.ytSpecButtonShapeNextHost {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      height: 100% !important;
+      padding: 0 !important;
+    }
+
+    #header-top-row > #trailing-button > button,
+    #playlist-actions #end-actions yt-icon-button#button > button,
+    #header-top-row > #trailing-button yt-icon,
+    #playlist-actions #end-actions yt-icon-button#button yt-icon,
+    #playlist-actions button.ytSpecButtonShapeNextHost .ytSpecButtonShapeNextIcon {
+      color: inherit !important;
+
+      svg {
+        color: inherit !important;
+        fill: currentColor !important;
+      }
+    }
+
+    #playlist-actions button.ytSpecButtonShapeNextHost {
+      width: 32px !important;
+      height: 32px !important;
+    }
+
+    #header-top-row > #trailing-button yt-icon,
+    #playlist-actions #end-actions yt-icon-button#button yt-icon,
+    #playlist-actions button.ytSpecButtonShapeNextHost .ytSpecButtonShapeNextIcon {
+      display: block !important;
+      width: 20px !important;
+      height: 20px !important;
+      margin: 0 !important;
+
+      svg {
+        display: block !important;
+        width: 20px !important;
+        height: 20px !important;
+        transform-origin: center;
+      }
+    }
+
+    // 悬停动效（只作用于本面板，关键帧在文件末尾）。
+    // 第四百四十一轮（仓库所有者：循环和随机太跳脱，要拆成两部分做动画；收起后 < 到 v 没有动效）：
+    // - 循环 / 随机不再整颗转圈、翻转，改为分部件（scripts/native-icons.json 的 pieces，nativeIconParts.ts 追加进 svg）
+    //   各自沿箭头方向轻推再回来，缓入缓出、不用弹性缓动；
+    // - 收起转 90° 只在展开时（叉号转过去仍是叉号）；收起后图标是 ∨，转 90° 成了 ＜、动画结束瞬间跳回 ∨，
+    //   改为向下轻推；
+    // - 更多沿用全站「⋯」三点依次放大（nativeControls.scss），不再叠整体上弹
+    --bwt-panel-motion: 640ms cubic-bezier(0.65, 0, 0.35, 1);
+
+    &:not([collapsed]) #header-top-row > #trailing-button:hover svg {
+      animation: bwt-panel-turn 420ms var(--bwt-native-motion-ease);
+    }
+
+    &[collapsed] #header-top-row > #trailing-button:hover svg {
+      animation: bwt-panel-nudge-down var(--bwt-panel-motion);
+    }
+
+    #playlist-actions button.ytSpecButtonShapeNextHost:hover {
+      .bwt-native-loop-top {
+        animation: bwt-panel-push-right var(--bwt-panel-motion);
+      }
+
+      .bwt-native-loop-bottom {
+        animation: bwt-panel-push-left var(--bwt-panel-motion);
+      }
+
+      .bwt-native-loop-arrows {
+        animation: bwt-panel-cycle var(--bwt-panel-motion);
+      }
+
+      .bwt-native-loop-one {
+        animation: bwt-panel-breathe var(--bwt-panel-motion);
+      }
+
+      .bwt-native-shuffle-down {
+        animation: bwt-panel-push-down-right var(--bwt-panel-motion);
+      }
+
+      .bwt-native-shuffle-up {
+        animation: bwt-panel-push-up-right var(--bwt-panel-motion);
+      }
+    }
+
+    // 已开启：全站选中态 —— 主题色实底 + 近光晕（第 331 轮）。
+    // 随机播放有 aria-pressed；循环按钮没有任何开关属性（aria-label 写的是「点了之后变成什么」且随界面语言变），
+    // 按图标路径判断：不是「关闭」那条路径即为循环列表 / 单曲循环（路径见 scripts/native-icons.json「播放列表循环」三条）
+    #playlist-actions button.ytSpecButtonShapeNextHost[aria-pressed="true"],
+    #playlist-actions
+      ytd-playlist-loop-button-renderer
+      button.ytSpecButtonShapeNextHost:has(svg path):not(
+        :has(
+          path[d="M17.293 1.293a1 1 0 000 1.415L18.586 4H7a5 5 0 00-5 5v4a1 1 0 102 0V9a3 3 0 013-3h11.586l-1.293 1.293a1 1 0 001.414 1.415L22.414 5l-3.707-3.707a1 1 0 00-1.414 0ZM21 10a1 1 0 00-1 1v4a3 3 0 01-3 3H5.414l1.293-1.292a1.001 1.001 0 00-1.414-1.415L1.586 19l3.707 3.707a1 1 0 101.414-1.413L5.414 20H17a5 5 0 005-5v-4a1 1 0 00-1-1Z"]
+        )
+      ) {
+      background: var(--bwt-theme-color) !important;
+      color: var(--bwt-segmented-active-text) !important;
+      box-shadow: var(--bwt-glow-near) !important;
+    }
+
+    // 列表：底部留白 + 渐隐，滚动中下沿不被硬切；滚到底时最后一行落在留白之上、不被渐隐
+    #items {
+      background: transparent !important;
+      padding: 6px 0 24px !important;
+      // 滚动条平时透明，指针进入列表才显示
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+      transition: scrollbar-color 0.2s ease;
+
+      &:hover {
+        scrollbar-color: var(--bwt-fill-3) transparent;
+      }
+
+      mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent) !important;
+    }
+
+    // 行底色走卡片悬停取色（第四百三十五轮，仓库所有者：不喜欢红色选中框，参考悬停自动取色）：
+    // contentScripts/cardHoverTint.ts 按封面取色写入 --bwt-card-hover-light / -dark（CARD_SELECTOR 已加入本行），
+    // 悬停时显示；当前播放行由该脚本主动取色并常驻显示。取不到时退回 --bwt-fill-1。
+    // 第四百三十六轮（仓库所有者：取色要一点时间，希望像之前那样由灰色渐变）：底色画在 ::before，
+    // 与 common.scss「补悬停底色」同一套时序 —— 先以 --bwt-fill-1 灰色淡入，150ms 后 450ms 渐变到取色；
+    // 取色尚未完成时停在灰色，取到后同一条过渡接着渐变过去
+    ytd-playlist-panel-video-renderer {
+      position: relative !important;
+      isolation: isolate;
+      cursor: pointer !important;
+      margin: 2px 8px !important;
+      border-radius: var(--bwt-radius-half, 8px) !important;
+      background: transparent !important;
+
+      --bwt-card-hover-target: var(--bwt-card-hover-light, var(--bwt-fill-1));
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-color: var(--bwt-fill-1);
+        opacity: 0;
+        transform: scale(0.98);
+        pointer-events: none;
+        z-index: -1;
+        transition: var(--bwt-card-hover-out);
+      }
+
+      // 覆盖原生 [can-reorder] 带来的 grab 光标（拖拽中除外）
+      &[can-reorder]:not(.dragging) {
+        cursor: pointer !important;
+      }
+
+      #index-container {
+        color: var(--bwt-text-3) !important;
+        font-size: 12px !important;
+      }
+
+      #thumbnail-container {
+        border-radius: calc(var(--bwt-radius-half, 8px) - 2px) !important;
+        overflow: hidden !important;
+      }
+
+      #byline {
+        color: var(--bwt-text-3) !important;
+      }
+
+      &:is(:hover, [bwt-card-hover], [selected]):not(.dragging)::before {
+        background-color: var(--bwt-card-hover-target);
+        opacity: 1;
+        transform: scale(1);
+        transition: var(--bwt-card-hover-in);
+      }
+
+      // 当前播放：取色底常驻，标题加粗、序号位的播放三角用正文色（不再用主题色红框 / 红字）
+      &[selected] {
+        #video-title {
+          color: var(--bwt-text-1) !important;
+          font-weight: 600 !important;
+        }
+
+        #index-container {
+          color: var(--bwt-text-1) !important;
+        }
+      }
+    }
+  }
+
+  &.dark ytd-playlist-panel-video-renderer {
+    --bwt-card-hover-target: var(--bwt-card-hover-dark, var(--bwt-fill-1));
+  }
+
+  // ── 直播聊天框（第四百四十五轮，仓库所有者：电台、直播的聊天框也需要优化；docs/02 §6 第 39 条）──
+  // 与播放列表面板同一做法：去掉原生 1px 20% 白边框，底下垫当前视频封面（--bwt-watch-cover，watchPlayerHeight.ts 写入）
+  // 放大铺满并按标准模糊，上叠 --bwt-elevated + 发丝描边；聊天 iframe 内的不透明底由 liveChatTheme.ts 注入改透明
+  ytd-live-chat-frame {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden !important;
+    border: none !important;
+    border-radius: var(--bwt-radius, 12px) !important;
+    background: transparent !important;
+    box-shadow: var(--bwt-shadow-1) !important;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -48px;
+      z-index: -1;
+      pointer-events: none;
+      background: var(--bwt-watch-cover, none) center / cover no-repeat;
+      filter: var(--bwt-filter-glass-1);
+      transition: background-image 0.6s ease;
+    }
+
+    // 描边放在 ::after：容器自身的 inset 阴影会被负层级伪元素盖住
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: inherit;
+      background: var(--bwt-elevated);
+      box-shadow: var(--bwt-glass-edge);
+    }
+
+    iframe {
+      background: transparent !important;
+    }
+  }
+
+  // 聊天框与播放器等高（原生 --ytd-watch-flexy-chat-max-height 同样按未收窄的播放器推算，实测 596 对 581）
+  ytd-watch-flexy[is-two-columns_]:not([theater]):not([fullscreen]) #secondary ytd-live-chat-frame:not([collapsed]) {
+    height: var(--bwt-watch-player-height, var(--ytd-watch-flexy-chat-max-height)) !important;
+    max-height: var(--bwt-watch-player-height, var(--ytd-watch-flexy-chat-max-height)) !important;
+    min-height: 0 !important;
+  }
+
+  // 与播放器等高：原生按自己算的播放器宽度推高度，外壳收窄播放器后会长出几像素；
+  // 改用 watchPlayerHeight.ts 写入的播放器实际高度（双栏、非影院 / 全屏时；取不到时退回原生值）
+  ytd-watch-flexy[is-two-columns_]:not([theater]):not([fullscreen]) #secondary ytd-playlist-panel-renderer#playlist {
+    max-height: var(--bwt-watch-player-height, var(--ytd-watch-flexy-panel-max-height)) !important;
+  }
+
+  // 播放器内部合辑与连播控制按钮：保证全域手型
+  .html5-video-player {
+    .ytp-next-button,
+    .ytp-prev-button,
+    .ytp-playlist-menu-button,
+    .ytp-playlist-menu,
+    .ytp-playlist-panel {
+      cursor: pointer !important;
+      * {
+        cursor: pointer !important;
+      }
+    }
+  }
+
+  // ── 评论排序下拉（第四百二十七轮）──
+  // 与站内现行下拉框 components/Select.vue 同一个样子：触发器「前缀 + 当前值 + 尖头」、宽 168px（第四百二十八轮加大前缀间隔后由 156px 加宽，否则当前值被截成省略号），
+  // 面板与触发器同宽、相隔 8px，选中项带主题色对勾。材质沿用 common.scss 第 8 节（--bwt-elevated + 标准模糊 + 发丝描边）。
+  // 当前值由 contentScripts/commentSortLabel.ts 写到 data-bwt-sort-value；前缀用原生「排序方式」文字（随界面语言）
+  // 用两个 id（#comments #sort-menu）：common.scss 的面板规则里有 :has(… #item-with-badge)，自带一个 id，单 id 压不过它
+  // Shorts 评论面板表头的排序（第四百七十轮）是同一个 yt-dropdown-menu，原生只有图标、没有「排序方式」文字，
+  // 共用这一套，宽度改小、不显示前缀（见下方 ytd-shorts 一节）
+  ytd-comments#comments #sort-menu yt-dropdown-menu,
+  ytd-shorts #shorts-panel-container #anchored-panel yt-dropdown-menu {
+    #label.dropdown-trigger {
+      width: var(--bwt-sort-trigger-width, 168px) !important;
+      padding: 0 16px 0 20px !important;
+      gap: 8px !important; // 前缀与当前值之间（第四百二十八轮由 4px 加大）
+
+      #label-icon {
+        display: none !important;
+      }
+
+      #icon-label {
+        order: 1 !important;
+        flex-shrink: 0 !important;
+        color: var(--bwt-text-3) !important;
+        font-weight: 400 !important;
+      }
+
+      // 当前值
+      &::before {
+        content: attr(data-bwt-sort-value);
+        order: 2;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: left;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--bwt-text-1);
+      }
+
+      // 尖头：打开时翻转并变主题色
+      &::after {
+        content: "";
+        order: 3;
+        flex-shrink: 0;
+        width: 5px;
+        height: 5px;
+        margin-left: 4px;
+        border-right: 2px solid var(--bwt-text-3);
+        border-bottom: 2px solid var(--bwt-text-3);
+        transform: rotate(45deg) translateY(-25%);
+        transition:
+          transform 280ms cubic-bezier(0.25, 1, 0.5, 1),
+          border-color 240ms ease;
+      }
+
+      &:is(tp-yt-paper-menu-button:has(tp-yt-iron-dropdown:not([aria-hidden="true"])) *)::after {
+        border-color: var(--bwt-theme-color);
+        transform: rotate(225deg) translateY(25%);
+      }
+    }
+
+    // 原生定位代码打开时按列表原宽在外层写内联 max-width（110px），会把加宽后的面板截住
+    tp-yt-iron-dropdown .dropdown-content {
+      max-width: none !important;
+    }
+
+    // 面板：与触发器同宽；与触发器的 8px 间隔由 mainWorld.ts 设原生 verticalOffset 实现（第四百二十九轮去掉 margin-top: -6px，向上展开时它会让面板压到按钮）
+    tp-yt-paper-listbox {
+      width: var(--bwt-sort-trigger-width, 168px) !important;
+      min-width: var(--bwt-sort-trigger-width, 168px) !important;
+      max-width: var(--bwt-sort-trigger-width, 168px) !important;
+    }
+
+    tp-yt-paper-listbox tp-yt-paper-item {
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+
+      // 原生文字区宽 100%，会把对勾挤出面板
+      tp-yt-paper-item-body {
+        flex: 1 !important;
+        min-width: 0 !important;
+        width: auto !important;
+      }
+    }
+
+    // 选中项对勾
+    tp-yt-paper-listbox a.iron-selected tp-yt-paper-item::after,
+    tp-yt-paper-listbox tp-yt-paper-item.iron-selected::after {
+      content: "";
+      flex-shrink: 0;
+      width: 4px;
+      height: 8px;
+      margin-left: 8px;
+      border-right: 2px solid var(--bwt-theme-color);
+      border-bottom: 2px solid var(--bwt-theme-color);
+      transform: rotate(45deg) translateY(-1px);
+      // 原生 tp-yt-paper-item::after 是聚焦遮罩（透明度 0、绝对定位、底色），这里改作对勾要全部盖掉
+      position: static !important;
+      opacity: 1 !important;
+      background: none !important;
+      border-radius: 0 !important;
+    }
+  }
+}
+
+// Shorts 评论面板的排序触发器：没有前缀文字，只显示当前值 + 尖头，宽度相应收窄
+html.bewlytube-shell:not(.bewlytube-original) ytd-shorts #shorts-panel-container #anchored-panel yt-dropdown-menu {
+  --bwt-sort-trigger-width: 124px;
+
+  #label.dropdown-trigger #icon-label {
+    display: none !important;
+  }
+}
+
+// ── 播放列表面板按钮悬停动效（第四百四十轮）──
+// 收起：转 90°（叉号转过去仍是叉号，落点无跳变）
+@keyframes bwt-panel-turn {
+  0% {
+    transform: none;
+  }
+
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
+// 以下为第四百四十一轮分部件动效：各部件沿自身箭头方向推出 2px 左右再回原位
+// 循环：上箭头向右、下箭头向左，两支箭头互相追着走一小段
+@keyframes bwt-panel-push-right {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: translateX(2.5px);
+  }
+}
+
+@keyframes bwt-panel-push-left {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: translateX(-2.5px);
+  }
+}
+
+// 单曲循环：两支箭头连成一段，绕中心顺时针转一小段；中间的「1」轻轻放大
+@keyframes bwt-panel-cycle {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes bwt-panel-breathe {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: scale(1.18);
+  }
+}
+
+// 随机：交叉的两支箭头分别朝右下、右上推出
+@keyframes bwt-panel-push-down-right {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: translate(1.5px, 1.5px);
+  }
+}
+
+@keyframes bwt-panel-push-up-right {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: translate(1.5px, -1.5px);
+  }
+}
+
+// 收起后的 ∨：向下轻推
+@keyframes bwt-panel-nudge-down {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: translateY(2.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.bewlytube-shell:not(.bewlytube-original)
+    ytd-playlist-panel-renderer
+    #header-contents
+    :is(svg, .bwt-native-part) {
+    animation: none !important;
+  }
+}
+
+// 「提问」代理按钮只在接管时显示；交还原生时原生竖栏恢复，代理按钮隐藏（第 576 轮，watchAskButton.ts）
+.bwt-ask-action {
+  display: none;
+}

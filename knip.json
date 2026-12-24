@@ -1,0 +1,23 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/contentScripts/index.ts",
+    "src/contentScripts/mainWorld.ts",
+    "src/background/index.ts",
+    "scripts/*.ts",
+    "test/**/*.test.ts",
+    "*.config.*"
+  ],
+  "ignoreDependencies": [
+    "@iconify/json",
+    "uno.css",
+    "lint-staged",
+    "@vue/compiler-sfc",
+    "@vue/language-core",
+    "simple-git-hooks"
+  ],
+  "rules": {
+    "types": "off",
+    "enumMembers": "off"
+  }
+}

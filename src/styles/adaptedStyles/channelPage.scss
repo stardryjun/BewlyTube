@@ -1,0 +1,2097 @@
+// ── 个人作者/频道主页与话题页样式覆盖 (channelPage.scss) ──
+
+// 货架左右翻页圆钮的 mixin bwt-shelf-arrow-button 第 576 轮移到 index.scss（Shorts 货架横排 mixin 也要用，watchPage.scss 先于本文件导入）
+
+html.bewlytube-shell:not(.bewlytube-original) {
+  // ── 个人作者/频道主页与话题页（Bewly 扁平现代、舒展留白设计语言） ──
+  // ══════════════════════════════════════════════════════════════════
+
+  // 1. 清除全站频道、话题页割裂横线与边框，杜绝滑条横线 bug
+  :is(
+    #tabs-container,
+    #tabs-inner-container,
+    #tabsContent,
+    tp-yt-paper-tabs,
+    yt-tab-group-shape,
+    #channel-header,
+    #header,
+    tp-yt-app-header,
+    tp-yt-app-header-layout,
+    ytd-page-header-renderer,
+    ytd-tabbed-header-renderer,
+    ytd-c4-tabbed-header-renderer,
+    ytd-two-column-browse-results-renderer,
+    ytd-section-list-renderer #contents.ytd-section-list-renderer > *.ytd-section-list-renderer,
+    ytd-item-section-renderer,
+    #divider,
+    [id*="tabs-divider"],
+    tp-yt-paper-divider,
+    yt-divider,
+    hr,
+    .yt-horizontal-rule
+  ),
+  // [class*=…] 限定在标签栏容器内（第五百六十二轮，docs/12 第七节）：按 class 属性分桶，全站每个带 class 的元素都要试一次、
+  // 祖先只有 html 时布隆过滤器排除不了；第 562 轮在 26 个页面上查，命中的元素都在 tp-yt-paper-tabs / yt-tab-group-shape 里
+  :is(tp-yt-paper-tabs, yt-tab-group-shape) [class*="tabs-divider"] {
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  // 清除滑动指示条横线、底部分割线横条、选项卡下划线与选择指示器（精准定向，绝不误杀容器与文本节点）
+  :is(
+    [id*="tabs-divider"],
+    [id*="selectionBar"],
+    [id*="selection-bar"],
+    paper-ripple,
+    yt-interaction
+  ),
+  // [class*=…] 限定在标签栏容器内（第五百六十二轮，理由同上）
+  :is(tp-yt-paper-tabs, yt-tab-group-shape) :is(
+    [class*="tabs-divider"],
+    [class*="selection-bar"],
+    [class*="selectionBar"],
+    // YouTube 新版类名改成了驼峰（第三百二十七轮实测：频道页选中胶囊下方 48×2 的浅色条就是它），旧的 wiz 类名一并兼容
+    [class*="tabGroupShapeSlider"],
+    [class*="tab-group-shape-wiz__slider"],
+    [class*="tab-group-shape-wiz__indicator"],
+    [class*="tab-group-shape-wiz__tab-bar"],
+    [class*="tab-group-shape-wiz__underline"],
+    [class*="tab-shape-wiz__slider"],
+    [class*="tab-shape-wiz__indicator"]
+  ) {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    transform: scale(0) !important;
+    left: -9999px !important;
+    top: -9999px !important;
+  }
+
+  // 选项卡宿主及容器变量封死与伪元素清理（利用变量穿透特性，将 Shadow DOM 内的指示条背景彻底隐匿）
+  &,
+  :is(
+    body,
+    ytd-app,
+    yt-tab-group-shape,
+    yt-tab-shape,
+    tp-yt-paper-tabs,
+    tp-yt-paper-tab,
+    paper-tabs,
+    paper-tab,
+    ytd-c4-tabbed-header-renderer,
+    ytd-tabbed-header-renderer
+  ) {
+    --yt-tab-indicator-color: transparent !important;
+    --yt-tab-indicator-height: 0px !important;
+    --paper-tabs-selection-bar-color: transparent !important;
+    --paper-tabs-selection-bar-height: 0px !important;
+    --paper-tabs-selection-bar: none !important;
+    --yt-tab-shape-wiz-tab-bar-color: transparent !important;
+    --yt-tab-shape-wiz-tab-bar-height: 0px !important;
+    --yt-tab-shape-wiz-tab-bar-background: transparent !important;
+
+    &::before,
+    &::after {
+      display: none !important;
+      content: none !important;
+      height: 0 !important;
+      width: 0 !important;
+      border: none !important;
+      background: transparent !important;
+    }
+  }
+
+  // 分区之间用呼吸留白代替死板切线
+  ytd-item-section-renderer,
+  ytd-shelf-renderer {
+    margin-bottom: 24px !important;
+  }
+
+  // 2. 频道第一排选项卡版心对齐：必须与大头像（--ytd-page-header-side-padding）及第二排二级排序绝对垂直对齐！
+  :is(#tabs-container, #tabsContainer) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 40px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  // 核心版心内边距：承载与大头像完全一致的响应式左缩进（宽屏 107px，中屏 24px，窄屏 16px）
+  :is(
+    #tabs-inner-container,
+    #tabsInnerContainer,
+    ytd-c4-tabbed-header-renderer:not(:has(#tabs-inner-container)) #tabs-container,
+    ytd-tabbed-header-renderer:not(:has(#tabs-inner-container)) #tabs-container,
+    yt-tab-group-shape:not(#tabs-inner-container *),
+    .yt-tab-group-shape-wiz:not(#tabs-inner-container *)
+  ) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 40px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding-left: calc(var(--bwt-channel-side-padding) - 8px) !important;
+    padding-right: calc(var(--bwt-channel-side-padding) - 8px) !important;
+
+    // 内部任何嵌套子容器（tp-yt-paper-tabs, #tabsContainer 等）：内边距与外边距彻底归零，杜绝多层嵌套导致左侧双重缩进！
+    * {
+      &:not(tp-yt-paper-tab):not(yt-tab-shape):not(ytd-expandable-tab-renderer) {
+        padding-left: 0 !important;
+        margin-left: 0 !important;
+      }
+    }
+  }
+
+  // 非频道页的页头标签栏（影视 /feed/storefront、新闻 /feed/news_destination 等，第四百八十九轮）：
+  // 上面那条的 --bwt-channel-side-padding 只在频道类 ytd-browse 上定义（common.scss 顶部）。这些页没有它，
+  // calc() 失效、!important 又压掉了原生内边距，标签栏退到 ytd-browse 左缘、第一个胶囊被 Dock 盖住半个。
+  // 变量缺失时兜底到内容版心 --bwt-page-gutter（与下方货架、首页胶囊栏同一左缘）；有变量的频道页算出来与上面相同
+  ytd-tabbed-page-header #tabs-inner-container {
+    padding-left: calc(var(--bwt-channel-side-padding, calc(var(--bwt-page-gutter) + 8px)) - 8px) !important;
+    padding-right: calc(var(--bwt-channel-side-padding, calc(var(--bwt-page-gutter) + 8px)) - 8px) !important;
+  }
+
+  // 其余带页头的页面的标题区（第四百九十轮，仓库所有者：标题与标签、内容对齐）：影视、新闻、播客、课程、直播、时尚、
+  // 播放列表、下载内容。原生 #page-header 带 max-width + 左右 auto 外边距居中（标题落在 x=90），影视页另有 93.5px 内边距，
+  // 而标签与内容在 --bwt-page-gutter。去掉居中，内边距改为版心。
+  // 已有各自规则的页面排除：频道类（大头像版心）、话题页（下一条）、历史 / 订阅频道（historyPage.scss）、「你」（自有居中布局）
+  ytd-browse:not(
+      :is(
+        [page-subtype="channels"],
+        [page-subtype="hashtag-landing-page"],
+        [page-subtype="history"],
+        [page-subtype="subscriptions-channels"],
+        [page-subtype="you"]
+      )
+    )
+    ytd-tabbed-page-header
+    #page-header {
+    box-sizing: border-box !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: var(--bwt-page-gutter) !important;
+    padding-right: var(--bwt-page-gutter) !important;
+  }
+
+  // 话题页（hashtag landing page）：大标题、第一排 Tab 胶囊与下方视频网格对齐内容版心 --bwt-page-gutter
+  // （第四百八十九轮由写死的 24px / 小屏 16px 改：与首页等页面同一左右边距），各区域拉开 16px / 20px 间距
+  ytd-browse[page-subtype="hashtag-landing-page"] {
+    // 标题区：原类名 .page-header-view-model-wiz 已随 YouTube 改版消失；现在外层 #page-header 带原生 max-width + 左右 auto 外边距居中，
+    // 标题比内容多缩进约 76px。去掉居中，内边距与内容同为版心
+    #page-header {
+      box-sizing: border-box !important;
+      max-width: none !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      padding-left: var(--bwt-page-gutter) !important;
+      padding-right: var(--bwt-page-gutter) !important;
+      margin-bottom: 16px !important;
+      display: block !important;
+    }
+
+    #tabs-container {
+      padding-left: var(--bwt-page-gutter) !important;
+      padding-right: var(--bwt-page-gutter) !important;
+      margin-top: 16px !important;
+      margin-bottom: 20px !important;
+      min-height: 40px !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+
+      // 内部嵌套子容器内边距与外边距清零，彻底消除多层内边距叠加导致的位移错位
+      #tabs-inner-container,
+      yt-tab-group-shape,
+      .yt-tab-group-shape-wiz,
+      tp-yt-paper-tabs {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin: 0 !important;
+      }
+    }
+  }
+
+  yt-tab-group-shape,
+  tp-yt-paper-tabs {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 40px !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  // 选项卡核心包裹容器：彻底清空任何内嵌 offset/padding/margin，直接包裹项锁定 gap: 8px（严格对齐 Trending 规范，消灭挤在一起的缺陷）
+  tp-yt-paper-tabs #tabsContainer,
+  #tabsContainer:not(yt-tab-group-shape),
+  tp-yt-paper-tabs #tabsContent,
+  #tabsContent,
+  yt-tab-group-shape #tabsContainer,
+  yt-tab-group-shape #tabsContent,
+  .yt-tab-group-shape-wiz__tabs,
+  yt-tab-group-shape [role="tablist"],
+  tp-yt-paper-tabs [role="tablist"] {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    margin-inline: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  // tp-yt-paper-tabs 的 #tabsContent 原生是绝对定位：上面把 #tabsContainer 改成 max-content 后它的宽度塌成 0，
+  // 原生据此判定标签溢出，显示右侧滚动箭头 #right（「>」），箭头压在「首页」下方，首页未选中时透出来像个叉。
+  // 改回文档流后容器宽度等于标签总宽，原生自己会隐藏箭头（第三百五十七轮）
+  tp-yt-paper-tabs #tabsContent {
+    position: static !important;
+  }
+
+  // 保证所有一级 Tab 及其容器绝对可见并正常布局
+  yt-tab-group-shape,
+  tp-yt-paper-tabs,
+  #tabs-container,
+  #tabs-inner-container,
+  #tabsContent,
+  .yt-tab-group-shape-wiz__tabs,
+  yt-tab-shape,
+  tp-yt-paper-tab,
+  ytd-expandable-tab-renderer {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  // 头部顶层容器全部解除 overflow 裁切限制，确保 38px 辉光平滑散射无硬边切断
+  ytd-c4-tabbed-header-renderer,
+  ytd-tabbed-header-renderer,
+  tp-yt-app-header-layout,
+  tp-yt-app-header,
+  ytd-browse[page-subtype="channels"] #header,
+  ytd-browse #header {
+    overflow: visible !important;
+  }
+
+  // 频道 Tab 吸顶条（tp-yt-app-toolbar）：原生是不透明白底，吸顶后紧贴在毛玻璃顶栏下面成了一条白带，
+  // 头部 ::before 还有一道内阴影硬线（第三百五十九轮）。整条保持透明，不垫底板
+  ytd-browse[page-subtype="channels"] tp-yt-app-header tp-yt-app-toolbar {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  ytd-browse[page-subtype="channels"] tp-yt-app-header::before {
+    display: none !important;
+  }
+
+  // 完全吸顶时（原生此时才给头部加 [shadow]）胶囊直接浮在内容上，只剩按钮与选中光晕（第三百六十一轮）：
+  // 未选中的胶囊与收起的搜索圆钮各自用顶栏搜索框同一套毛玻璃，盖在缩略图上也认得出字
+  ytd-browse[page-subtype="channels"] tp-yt-app-header[shadow] {
+    tp-yt-paper-tab:not(ytd-expandable-tab-renderer *):not(.iron-selected),
+    yt-tab-shape:not(ytd-expandable-tab-renderer *):not(:has(> ytd-expandable-tab-renderer)):not(
+        [aria-selected="true"],
+        .yt-tab-shape-wiz--tab-selected,
+        [tab-selected]
+      ),
+    ytd-expandable-tab-renderer:not([show-input]):not([is-expanded]):not([expanded]):not(.is-expanded):not(
+        .expanded
+      ):not(:focus-within) {
+      background: var(--bwt-elevated) !important;
+      backdrop-filter: var(--bwt-filter-glass-1) !important;
+      box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-1) !important;
+
+      &:hover {
+        background: var(--bwt-elevated-hover) !important;
+      }
+    }
+  }
+
+  // 包着频道搜索项的 yt-tab-shape 外壳（YouTube 现在把 ytd-expandable-tab-renderer 放在最后一个 tab 里）：
+  // 只做透明包裹，宽度跟随搜索项。若套用下面的胶囊与「纯图标 28px」规则，外壳被锁成 28px 且内容居中，
+  // 搜索展开到 200px 时会向左溢出盖住前面的 Tab，外壳自身的底色与悬停光圈也会垫在搜索框后面（第三百五十五轮）
+  yt-tab-shape:has(> ytd-expandable-tab-renderer) {
+    min-width: 0 !important;
+    padding: 0 !important;
+    justify-content: flex-start !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  // 3. 频道选项卡子项：对齐 nav.scss 的 .bwt-pill 控件规范（高度 28px、字阶 13px）
+  :is(
+    tp-yt-paper-tab:not(ytd-expandable-tab-renderer *),
+    yt-tab-shape:not(ytd-expandable-tab-renderer *):not(:has(> ytd-expandable-tab-renderer))
+  ) {
+    position: relative !important;
+    z-index: 1 !important;
+    flex-shrink: 0 !important; // 核心：坚决防止右侧搜索框展开时压缩或推动左侧 Tab！
+    overflow: visible !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+    line-height: 28px !important;
+    padding: 0 14px !important;
+    margin: 0 !important;
+    margin-inline: 0 !important;
+    min-width: unset !important;
+    border-radius: var(--bwt-control-radius, 999px) !important;
+    border: none !important;
+    outline: none !important;
+    color: var(--bwt-text-2) !important;
+    background: var(--bwt-control-fill) !important;
+    box-shadow: var(--bwt-shadow-1) !important;
+    box-sizing: border-box !important;
+    cursor: pointer !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transition:
+      transform 300ms cubic-bezier(0.34, 2, 0.6, 1),
+      background 300ms ease,
+      color 300ms ease,
+      box-shadow 600ms ease !important;
+
+    // 第一个胶囊左外边距清零，与频道头像绝对垂直对齐
+    &:first-child {
+      margin-left: 0 !important;
+    }
+
+    // 严禁任何伪元素下划线生成
+    &::before,
+    &::after {
+      display: none !important;
+      content: none !important;
+      height: 0 !important;
+      width: 0 !important;
+      border: none !important;
+      background: transparent !important;
+    }
+
+    :is(.yt-tab-shape-wiz__tab, .yt-tab-shape-wiz__tab-text, div, span) {
+      background: transparent !important;
+      box-shadow: none !important;
+      color: inherit !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      letter-spacing: 0.01em !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      border: none !important;
+    }
+
+    &:hover {
+      transform: scale(1.06) !important;
+      background: var(--bwt-fill-2) !important;
+      color: var(--bwt-text-1) !important;
+      box-shadow:
+        0 0 0 2px var(--bwt-fill-2),
+        var(--bwt-shadow-2) !important;
+    }
+
+    &:active {
+      background: var(--bwt-fill-2) !important;
+      box-shadow:
+        inset 0 2px 6px rgb(0 0 0 / 16%),
+        var(--bwt-shadow-1) !important;
+    }
+
+    // 选中项：与 .bwt-pill--active 对齐（主题色实底 + 外发光）
+    &:is(.iron-selected, [aria-selected="true"], .yt-tab-shape-wiz--tab-selected, [tab-selected]) {
+      position: relative !important;
+      z-index: 10 !important;
+      border: none !important;
+      outline: none !important;
+      background: var(--bwt-segmented-active-bg, var(--bwt-theme-color)) !important;
+      color: var(--bwt-segmented-active-text, #ffffff) !important;
+      border-radius: var(--bwt-control-radius, 999px) !important;
+      box-shadow: var(--bwt-glow-near), var(--bwt-glow-far) !important;
+
+      &::before,
+      &::after {
+        display: none !important;
+        content: none !important;
+        height: 0 !important;
+        width: 0 !important;
+        border: none !important;
+        background: transparent !important;
+      }
+
+      // 选中态内部所有原生波纹反馈、白色圆圈与下划线绝对彻底灭杀（绝不误杀文字包裹容器）
+      :is(
+        paper-ripple,
+        tp-yt-paper-ripple,
+        yt-interaction,
+        .yt-interaction,
+        [class*="interaction"],
+        [class*="ripple"],
+        .yt-tab-group-shape-wiz__slider,
+        [class*="tab-group-shape-wiz__slider"],
+        .yt-tab-shape-wiz__slider,
+        [class*="tab-shape-wiz__slider"],
+        .yt-tab-shape-wiz__indicator,
+        [class*="tab-shape-wiz__indicator"],
+        #selectionBar
+      ) {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        width: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        pointer-events: none !important;
+      }
+
+      // 文本与容器保证可见并继承颜色
+      :is(
+        .yt-tab-shape-wiz__tab,
+        .yt-tab-shape-wiz__tab-bar,
+        .yt-tab-shape-wiz__tab-bar-container,
+        .yt-tab-shape-wiz__tab-text
+      ) {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: var(--bwt-segmented-active-text, #ffffff) !important;
+      }
+
+      *,
+      :is(.yt-tab-shape-wiz__tab, .yt-tab-shape-wiz__tab-text, div, span) {
+        color: var(--bwt-segmented-active-text, #ffffff) !important;
+        font-weight: 600 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      &:hover {
+        transform: scale(1.06) !important;
+        background: var(--bwt-segmented-active-bg, var(--bwt-theme-color)) !important;
+        color: var(--bwt-segmented-active-text, #ffffff) !important;
+        box-shadow: var(--bwt-glow-near), var(--bwt-glow-far) !important;
+      }
+    }
+
+    // 内部图标（例如搜索放大镜图标）与文字紧凑布局，杜绝脱节散开
+    yt-icon,
+    .yt-tab-shape-wiz__icon {
+      width: 16px !important;
+      height: 16px !important;
+      min-width: 16px !important;
+      max-width: 16px !important;
+      margin: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      color: inherit !important;
+      vertical-align: middle !important;
+      flex-shrink: 0 !important;
+    }
+
+    // 当 Tab 同时带有图标与文本时（如 [ 🔍 搜索 ]），图标右侧留出 6px 间隙
+    &:has(yt-icon):has(.yt-tab-shape-wiz__tab-text:not(:empty), [id*="text"]:not(:empty), span:not(:empty)) {
+      yt-icon,
+      .yt-tab-shape-wiz__icon {
+        margin-right: 6px !important;
+      }
+    }
+
+    // 纯图标 Tab（只有图标、无文本）：保持 28px 正圆胶囊
+    &:is([tab-title=""], :has(yt-icon:only-child)):not(
+        :has(.yt-tab-shape-wiz__tab-text:not(:empty), [id*="text"]:not(:empty))
+      ) {
+      width: 28px !important;
+      min-width: 28px !important;
+      max-width: 28px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+
+      yt-icon,
+      .yt-tab-shape-wiz__icon {
+        margin: auto !important;
+      }
+    }
+  }
+
+  // 频道末尾搜索项胶囊（无论作为 ytd-expandable-tab-renderer 还是独立 tab）：
+  // 坚决杜绝内外双层重叠套叠、边框重影与向左覆盖！
+  ytd-expandable-tab-renderer {
+    position: relative !important;
+    inset: auto !important;
+    left: 0 !important;
+    float: none !important;
+    margin: 0 auto 0 0 !important;
+    margin-inline: 0 auto !important;
+    align-self: center !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+    flex: 0 0 auto !important;
+    transform: none !important;
+    transform-origin: left center !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    vertical-align: middle !important;
+    // 收起 / 展开时 min-width 与 max-width 也在 28px 和 200px 之间切换，不一起过渡的话宽度被它们一帧夹到终值，
+    // width 的过渡看不出来（第三百六十一轮）
+    transition:
+      width 260ms cubic-bezier(0.2, 0, 0, 1),
+      min-width 260ms cubic-bezier(0.2, 0, 0, 1),
+      max-width 260ms cubic-bezier(0.2, 0, 0, 1),
+      padding 260ms cubic-bezier(0.2, 0, 0, 1),
+      background 300ms ease,
+      box-shadow 300ms ease !important;
+
+    // 内层所有中间结构与 Tab 绝不单独绘制背景、边框、圆角与阴影，彻底根除双层套叠与绝对定位向左推挤！
+    *,
+    *::before,
+    *::after,
+    :is(yt-tab-shape, tp-yt-paper-tab, .yt-tab-shape-wiz__tab, .tab-content, #content, form, button, div) {
+      position: static !important;
+      inset: auto !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      outline: none !important;
+      transform: none !important;
+      box-sizing: border-box !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+      float: none !important;
+    }
+
+    yt-interaction {
+      display: none !important;
+    }
+
+    // A. 默认收起态：平时为 28px 正圆药丸，居中显示放大镜，严禁展示输入框与 form，彻底杜绝遮挡前方按钮
+    &:not([show-input]):not([is-expanded]):not([expanded]):not(.is-expanded):not(.expanded):not(:focus-within) {
+      width: 28px !important;
+      min-width: 28px !important;
+      max-width: 28px !important;
+      height: 28px !important;
+      min-height: 28px !important;
+      max-height: 28px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      background: var(--bwt-control-fill) !important;
+      box-shadow: var(--bwt-shadow-1) !important;
+      cursor: pointer !important;
+
+      :is(form, #form, tp-yt-paper-input, #input) {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+
+      yt-icon-button,
+      #icon-button {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 28px !important;
+        height: 28px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      yt-icon,
+      .yt-tab-shape-wiz__icon {
+        width: 16px !important;
+        height: 16px !important;
+        min-width: 16px !important;
+        max-width: 16px !important;
+        margin: auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: var(--bwt-text-2) !important;
+      }
+
+      &:hover {
+        transform: scale(1.06) !important;
+        background: var(--bwt-fill-2) !important;
+        color: var(--bwt-text-1) !important;
+        box-shadow:
+          0 0 0 2px var(--bwt-fill-2),
+          var(--bwt-shadow-2) !important;
+
+        yt-icon,
+        .yt-tab-shape-wiz__icon {
+          color: var(--bwt-text-1) !important;
+        }
+      }
+    }
+
+    // B. 展开态：向后自然展开为 200px 胶囊输入框，锚定左侧原位不动，绝不挤压前方已有的 Tab 与下方第二排按钮！
+    &:is([show-input], [is-expanded], [expanded], .is-expanded, .expanded, :focus-within) {
+      width: 200px !important;
+      min-width: 200px !important;
+      max-width: 200px !important;
+      padding: 0 10px !important;
+      border-radius: var(--bwt-control-radius, 999px) !important;
+      background: var(--bwt-elevated) !important;
+      backdrop-filter: var(--bwt-filter-glass-1) !important;
+      box-shadow:
+        inset 0 0 0 1px var(--bwt-theme-color),
+        var(--bwt-glow-near),
+        var(--bwt-shadow-1) !important;
+
+      // 放大镜图标锚定在最左侧
+      yt-icon,
+      .yt-tab-shape-wiz__icon {
+        order: 1 !important;
+        width: 16px !important;
+        height: 16px !important;
+        min-width: 16px !important;
+        margin: 0 6px 0 2px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: var(--bwt-text-2) !important;
+        flex-shrink: 0 !important;
+      }
+
+      // 放大镜外层的 yt-icon-button 原生是 32×40 的块级元素，放进 28px 高的胶囊会把图标顶到左上角并被裁掉一截：
+      // 改成与胶囊同高的行内弹性盒，图标垂直居中（第三百五十五轮）
+      yt-icon-button,
+      #icon-button {
+        order: 1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        width: auto !important;
+        height: 28px !important;
+        flex-shrink: 0 !important;
+
+        #button {
+          margin: 0 !important;
+        }
+      }
+
+      // 原生「搜索」占位标签靠绝对定位叠在输入框上；上面的通配规则把它改成 static 后，
+      // 它在输入框前占了一段宽度（输入后只是隐藏、仍占位），文字被挤到中间：恢复叠放（第三百五十五轮）
+      #labelAndInputContainer {
+        position: relative !important;
+      }
+
+      #labelAndInputContainer > label {
+        position: absolute !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 4px !important;
+        display: flex !important;
+        align-items: center !important;
+        padding: 0 !important;
+        color: var(--bwt-text-3) !important;
+        font-size: 13px !important;
+        pointer-events: none !important;
+      }
+
+      // 表单容器：正向流排列向右填充，清除任何向左绝对定位与位移（坚决不使用宽泛的 :has(input) 误伤自身）
+      :is(form, #form, #search-box, #search-input, .search-box) {
+        position: static !important;
+        left: auto !important;
+        right: auto !important;
+        order: 2 !important;
+        flex: 1 1 auto !important;
+        display: flex !important;
+        align-items: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        width: auto !important;
+        min-width: 0 !important;
+      }
+
+      :is(input, input[type="text"], input[type="search"], tp-yt-paper-input) {
+        position: static !important;
+        order: 1 !important;
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        height: 24px !important;
+        line-height: 24px !important;
+        border: none !important;
+        outline: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: var(--bwt-text-1) !important;
+        font-size: 13px !important;
+        font-weight: 400 !important;
+        padding: 0 4px !important;
+        margin: 0 !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+
+        &::placeholder {
+          color: var(--bwt-text-3) !important;
+          opacity: 1 !important;
+        }
+      }
+
+      // 清除按钮固定在输入框右侧末尾
+      :is(button, #clear-button, .clear-button) {
+        position: static !important;
+        order: 3 !important;
+        flex-shrink: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 18px !important;
+        height: 18px !important;
+        min-width: 18px !important;
+        padding: 0 !important;
+        margin: 0 0 0 4px !important;
+        border: none !important;
+        background: transparent !important;
+        color: var(--bwt-text-3) !important;
+        cursor: pointer !important;
+
+        &:hover {
+          color: var(--bwt-text-1) !important;
+        }
+      }
+    }
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // 4. 频道第二排二级排序筛选栏（最新、最热门、最早）容器对齐与补齐选中态
+  //    （胶囊实体外观与常规选中态单一归口于 filterChips.scss）
+  // ══════════════════════════════════════════════════════════════════
+  // 网格页头 #header.ytd-rich-grid-renderer 不在此列：它在首页、播放列表等全站网格页都存在，
+  // 上下间距只由里面的胶囊栏（filterChips.scss）承担一层，页头本身外边距为 0（第三百九十二轮）
+  :is(ytd-channel-sub-menu-renderer, chip-bar-view-model, #sub-menu.ytd-two-column-browse-results-renderer) {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-top: 12px !important;
+    margin-bottom: 20px !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  :is(.ytChipBarViewModelChipBarScrollContainer, #chips.ytd-channel-sub-menu-renderer) {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 8px !important;
+    background: transparent !important;
+    padding: 4px 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  // 二级胶囊外层包装外边距清零，交由父容器 gap 控制
+  .ytChipBarViewModelChipWrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+  }
+
+  // 补齐 filterChips.scss 未覆盖的频道二级胶囊选中形态（.ytChipShapeActive 挂在 button 内层子元素或 .selected 类）
+  :is(
+    chip-bar-view-model :is(chip-view-model, chip-shape):has(.ytChipShapeActive) button,
+    ytd-channel-sub-menu-renderer yt-chip-cloud-chip-renderer.selected
+  ) {
+    background: var(--bwt-segmented-active-bg, var(--bwt-theme-color)) !important;
+    color: var(--bwt-segmented-active-text, #ffffff) !important;
+    font-weight: 600 !important;
+    box-shadow: var(--bwt-glow-near), var(--bwt-glow-far) !important;
+
+    &:hover {
+      background: var(--bwt-segmented-active-bg, var(--bwt-theme-color)) !important;
+    }
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // 5. 频道视频网格与个人视频中心（全面重塑现代网格排版，彻底根除卡顿）
+  // ══════════════════════════════════════════════════════════════════
+  :is(ytd-browse[page-subtype="channels"], ytd-browse[page-subtype="you"], ytd-browse[page-subtype="history"]) {
+    // 订阅页不在此列（第三百九十三轮移出）：改走首页网格规则，见 common.scss「订阅页」一节
+    // 频道视频主内容区：与大头像、第一排导航胶囊 100% 垂直严丝合缝对齐（版心居中 1070px，宽屏对齐 215px 铅垂线）
+    ytd-two-column-browse-results-renderer #primary {
+      padding-left: calc(50% - 535px) !important;
+      padding-right: calc(50% - 535px) !important;
+      box-sizing: border-box !important;
+
+      @media (max-width: 1313px) {
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+      }
+      @media (max-width: 800px) {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+      }
+    }
+
+    // 频道视频主网格：打破原生 4 列大卡片挤压，采用优雅自适应 260px 栅格
+    ytd-rich-grid-renderer #contents.ytd-rich-grid-renderer {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+      gap: 24px 16px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    // 展平网格行，使所有视频项由外层 CSS Grid 统一无缝调度
+    ytd-rich-grid-row,
+    ytd-rich-grid-row #contents {
+      display: contents !important;
+    }
+
+    // 经典网格渲染器（ytd-grid-renderer）自适应栅格化
+    ytd-grid-renderer #items.ytd-grid-renderer {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+      gap: 24px 16px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    // 核心性能杀手防御：采用渲染与布局遏制（全面废除引起视口抖动的 content-visibility: auto，改用零跳动的 contain: layout）
+    :is(
+      ytd-rich-item-renderer,
+      ytd-grid-renderer #items.ytd-grid-renderer > *,
+      ytd-grid-video-renderer,
+      ytm-shorts-lockup-view-model-v2,
+      ytd-grid-playlist-renderer,
+      ytd-playlist-renderer,
+      ytd-radio-renderer
+    ) {
+      // 撑满网格单元格只对网格生效（第四百九十一轮）：横向卡片货架 ytd-horizontal-card-list-renderer（/gaming「精选视频」）
+      // 里的 ytd-grid-video-renderer 也会命中这一组，被撑成整行宽（1284px），一屏一张、第二张露在右缘（第 346 轮起）。
+      // 它的尺寸见本节末「横向卡片货架」，这里只排除宽度与外边距，卡片外观（封面、标题、元数据）照旧
+      &:not(ytd-horizontal-card-list-renderer *) {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+      }
+
+      box-sizing: border-box !important;
+      contain: layout;
+
+      // 缩略图封面与合集叠层遵循 YouTube 原生 Hover 交互体系，坚决杜绝任何假跳动
+      // 排除旧版 ytd-thumbnail 里的 a#thumbnail（第五百七十九轮）：原生用 ytd-thumbnail::before 的 56.25% 内边距撑出 16:9 占位，
+      // 再让 a#thumbnail 绝对定位盖上去；被改成相对定位后占位与图片上下叠加，/feed/you 历史货架里的 Shorts 卡封面高度翻倍、图片落在下半截
+      :is(
+        #thumbnail:not(ytd-thumbnail > a),
+        ytd-thumbnail,
+        yt-thumbnail-view-model,
+        .ytThumbnailViewModelHost,
+        yt-collection-thumbnail-view-model,
+        yt-collections-stack,
+        ytd-playlist-thumbnail
+      ) {
+        border-radius: var(--bwt-radius, 12px) !important;
+        position: relative !important;
+        background-color: var(--bwt-fill-1) !important;
+
+        :is(img, yt-image, .ytCoreImageHost) {
+          border-radius: var(--bwt-radius, 12px) !important;
+          object-fit: cover !important;
+        }
+      }
+
+      // 详细信息区
+      #details {
+        margin-top: 10px !important;
+        padding: 0 2px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 8px !important;
+      }
+
+      // 频道内不需要重复显示自身的小头像
+      #avatar-container,
+      #avatar-link {
+        display: none !important;
+      }
+
+      #meta {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        padding-right: 0 !important;
+      }
+
+      // 视频标题：最多 2 行截断，清晰易读
+      #video-title,
+      h3 {
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        line-height: 1.4 !important;
+        color: var(--bwt-text-1) !important;
+        margin-bottom: 4px !important;
+        max-height: 2.8em !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        display: -webkit-box !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        transition: color 150ms ease !important;
+
+        &:hover {
+          color: var(--bwt-theme-color) !important;
+        }
+      }
+
+      // 播放量与发布时间元数据
+      #metadata-line,
+      .ytd-video-meta-block {
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+        color: var(--bwt-text-3) !important;
+        margin-top: 2px !important;
+
+        span {
+          font-size: 12px !important;
+          color: inherit !important;
+        }
+      }
+
+      // 横排只给播放量 / 时间这一行（第五百七十九轮）：.ytd-video-meta-block 命中元信息块里的每个元素，
+      // 原先一并写 display: flex 会把原生 display: none 的分隔点「•」强行显示，align-items: center 又让纵向的 #metadata 居中，
+      // /feed/you 历史货架里旧版 Shorts 卡的频道名与播放量因此居中且多出两个圆点
+      #metadata-line {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+      }
+    }
+
+    // 横向卡片货架（ytd-horizontal-card-list-renderer，/gaming「精选视频」，第四百九十一轮）：与频道横向货架同规格 ——
+    // 一排正好 4 张（(100cqw - 3*16px)/4），右侧不露下一张；翻页钮外置到货架两侧 -48px、垂直对准封面中线，材质同频道货架翻页钮。
+    // 原生靠给 #items 做 translateX 翻页、#scroll-container 不裁切，所以要在 #scroll-container 上横向裁切；
+    // overflow-clip-margin 留 12px，卡片悬停外扩的底板不被削平（第 5 张起点在右缘外 16px，不会因此露出）。
+    // 卡间距必须用 margin-right 而不是 gap：原生每页平移「第一张卡宽 + margin-right」× 可见张数，不认 gap；
+    // 最后一张不带外边距，翻到末页时最后一张正好贴右缘。卡片宽度变化后的重算见 contentScripts/cardListPaging.ts
+    ytd-horizontal-card-list-renderer {
+      #shelf-container {
+        container-type: inline-size !important;
+      }
+
+      #scroll-container {
+        overflow-x: clip !important;
+        overflow-y: visible !important;
+        overflow-clip-margin: 12px !important;
+      }
+
+      #items {
+        display: flex !important;
+        align-items: flex-start !important;
+        width: max-content !important;
+      }
+
+      // 卡宽取整：原生用 offsetWidth（整数）算单卡占位，带小数的卡宽会让每翻一页多偏 1px（实测第 3 页偏 2px）
+      #items > * {
+        width: round(down, calc((100cqw - 48px) / 4), 1px) !important;
+        min-width: round(down, calc((100cqw - 48px) / 4), 1px) !important;
+        max-width: round(down, calc((100cqw - 48px) / 4), 1px) !important;
+        flex: 0 0 round(down, calc((100cqw - 48px) / 4), 1px) !important;
+        margin: 0 16px 0 0 !important;
+        // 原生卡片自带 4px 右内边距，封面会比卡片窄一截
+        padding: 0 !important;
+
+        &:last-child {
+          margin-right: 0 !important;
+        }
+
+        // 原生封面固定 210×118（--ytd-grid-video-width 与固定高度），卡片放宽后封面要跟着铺满并保持 16:9
+        --ytd-grid-video-width: 100%;
+
+        #dismissible {
+          width: 100% !important;
+          margin: 0 !important;
+        }
+
+        :is(ytd-thumbnail, a#thumbnail) {
+          width: 100% !important;
+          height: auto !important;
+          aspect-ratio: 16 / 9 !important;
+        }
+
+        ytd-thumbnail img {
+          width: 100% !important;
+          height: 100% !important;
+          object-fit: cover !important;
+        }
+      }
+
+      #left-arrow-container,
+      #right-arrow-container {
+        top: calc(((100cqw - 48px) / 4) * 9 / 32) !important;
+        bottom: auto !important;
+        height: auto !important;
+        transform: translateY(-50%) !important;
+        z-index: 20 !important;
+      }
+
+      #left-arrow-container {
+        left: -48px !important;
+        right: auto !important;
+
+        @media (max-width: 1313px) {
+          left: -18px !important;
+        }
+      }
+
+      #right-arrow-container {
+        right: -48px !important;
+        left: auto !important;
+
+        @media (max-width: 1313px) {
+          right: -18px !important;
+        }
+      }
+
+      #left-arrow-button button,
+      #right-arrow-button button {
+        @include bwt-shelf-arrow-button;
+      }
+    }
+
+    // Shorts 竖屏短视频网格专门适配（严格限定为纯 Shorts 专区网格，自适应 4~5 列饱满大卡片，彻底根除细窄拥挤感）
+    // data-bwt-all-slim 由 richGridMarks.ts 打标（第五百四十八轮替代 :not(:has(ytd-rich-item-renderer:not([is-slim-media])))，见 docs/15 P0-3）；
+    // 末尾 :not(ytd-rich-item-renderer) 恒为真，只为补回原 :has() 参数带来的 (0,0,1) 特异度
+    ytd-rich-grid-renderer:is([is-shorts-grid], [page-subtype="shorts"]),
+    ytd-browse[page-subtype="channels"] ytd-rich-grid-renderer[data-bwt-all-slim]:not(ytd-rich-item-renderer) {
+      #contents.ytd-rich-grid-renderer {
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+        gap: 28px 20px !important;
+      }
+    }
+
+    // Shorts 视频卡片本体与封面：彻底重塑为标准竖版大卡片，放行内容展开
+    ytd-rich-item-renderer:is([is-slim-media], :has(ytm-shorts-lockup-view-model-v2), :has(ytd-reel-item-renderer)) {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      flex: unset !important;
+      margin: 0 !important;
+      contain: layout;
+
+      #thumbnail,
+      ytd-thumbnail,
+      .shortsLockupViewModelHostThumbnailParentContainer {
+        aspect-ratio: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        border-radius: var(--bwt-radius, 12px) !important;
+        overflow: hidden !important;
+      }
+
+      ytm-shorts-lockup-view-model-v2,
+      ytm-shorts-lockup-view-model {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      // Shorts 标题与元数据舒展排版
+      .shortsLockupViewModelHostOutsideMetadata {
+        margin-top: 10px !important;
+        padding: 0 2px !important;
+
+        .shortsLockupViewModelHostMetadataTitle,
+        h3 {
+          font-size: 14px !important;
+          line-height: 1.4 !important;
+          color: var(--bwt-text-1) !important;
+          max-height: 2.8em !important;
+          -webkit-line-clamp: 2 !important;
+          -webkit-box-orient: vertical !important;
+          display: -webkit-box !important;
+          overflow: hidden !important;
+        }
+
+        .shortsLockupViewModelHostOutsideMetadataSubhead {
+          font-size: 12px !important;
+          color: var(--bwt-text-3) !important;
+          margin-top: 4px !important;
+        }
+      }
+    }
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // 6. 个人中心页（/feed/you）与内容库优雅排版
+  // ══════════════════════════════════════════════════════════════════
+  // 「你」页下方是货架标题，没有胶囊栏承担上间距，页头下边距保留 24px
+  ytd-browse[page-subtype="you"] :is(#page-header-container, yt-page-header-portal#page-header-portal-you) {
+    margin-bottom: 24px !important;
+  }
+
+  // 「你」页页头按钮（「切换账号」等，第五百八十四轮，仓库所有者要求改）：原生 32px 10% 白 Tonal 按钮、12px 字，
+  // 改为原生按钮统一规格的次要按钮（index.scss bwt-native-button-secondary），字号 13px
+  // 限定在页头 yt-page-header-view-model 内：货架标题栏的「+ 新建播放列表」也在 yt-flexible-actions-view-model 里
+  ytd-browse[page-subtype="you"]
+    yt-page-header-view-model
+    yt-flexible-actions-view-model
+    button.ytSpecButtonShapeNextHost {
+    @include bwt-native-button-secondary;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+  }
+
+  // data-bwt-library-header 由 browseHeaderMarks.ts 打标（第五百四十七轮替代 ytd-browse:has()，见 docs/15 P0-1）
+  :is(ytd-browse[page-subtype="you"], ytd-browse[data-bwt-library-header], #{$bwt-spec-pad-1-0-1}) {
+    // 页头与下方胶囊 / 区块之间只留 8px，其余间距由胶囊栏或区块自身承担（第三百九十二轮由 24px 收紧）
+    #page-header-container,
+    yt-page-header-portal#page-header-portal-you {
+      margin-bottom: 8px !important;
+      padding-top: 12px !important;
+    }
+
+    // 历史记录与播放列表横向 shelf 卡片圆角与呼吸留白
+    :is(ytd-shelf-renderer, ytd-rich-shelf-renderer, ytd-rich-section-renderer) {
+      margin-bottom: 16px !important;
+
+      :is(#title-container, .ytd-rich-shelf-renderer #title-container) {
+        margin-bottom: 14px !important;
+
+        #title {
+          font-size: 18px !important;
+          font-weight: 600 !important;
+          color: var(--bwt-text-1) !important;
+        }
+      }
+
+      // 横向滚动卡片自适应尺寸与封面圆角（限定 260px，彻底根除 413px 傻大怪卡片，且零跳动）
+      ytd-rich-item-renderer {
+        width: 100% !important;
+        max-width: 280px !important;
+        min-width: 220px !important;
+        contain: layout;
+
+        #thumbnail,
+        ytd-thumbnail {
+          border-radius: var(--bwt-radius, 12px) !important;
+        }
+      }
+
+      // 横向滚动左右翻页按钮（仅限翻页按钮本身，不误伤货架内普通按钮）
+      :is(
+        #left-arrow button,
+        #right-arrow button,
+        #left-arrow-button button,
+        #right-arrow-button button,
+        .arrow.yt-horizontal-list-renderer button
+      ) {
+        @include bwt-shelf-arrow-button;
+      }
+    }
+
+    // 带左右翻页钮的货架（「你」页的历史记录 / 播放列表 / 稍后观看 / 赞过的视频，第五百七十九轮）：
+    // 原生是单行 flex 不换行，#contents-container 裁切、给 #contents 做 translateX 翻页。
+    // common.scss 的长视频货架网格（auto-fit 多列）也命中它，10 张卡被摊成 3 列 4 行，翻页钮失去作用。
+    // 这里恢复原生单行排布：卡宽、卡间距用原生变量（每行张数取原生行内样式 --ytd-rich-grid-items-per-row），
+    // #contents 两侧 -间距/2 与卡片两侧 +间距/2 抵消，首张卡左缘仍与标题对齐、末张卡右缘与翻页钮对齐；
+    // 宽度须为 auto 才会被负外边距撑宽，common.scss 的 width: 100% 会让整行短一个间距，第 5 张卡在右缘露出一条
+    ytd-rich-shelf-renderer[has-chevron-buttons] {
+      // 上下间距（第五百八十轮，仓库所有者：上下行间距不舒服）。第 579 轮实测：标题字底到封面约 46px
+      // （标题容器下边距 14 + 被 40px 原生按钮撑高的标题栏 + 标题栏下边距 16）；上一排卡片底到下一个标题 72px 起
+      // （原生 #dismissible 下边距 48 + 货架下边距 16 + 外层网格行距 24 中的部分）。
+      // 改为：标题栏垂直居中、下边距 12；#dismissible 下边距清零、货架下边距 8，卡片底到下一个标题约 44px
+      margin-bottom: 8px !important;
+
+      #dismissible.ytd-rich-shelf-renderer {
+        margin-bottom: 0 !important;
+      }
+
+      #rich-shelf-header {
+        align-items: center !important;
+        margin-bottom: 12px !important;
+      }
+
+      #title-container {
+        margin-bottom: 0 !important;
+      }
+
+      // 标题栏按钮（第五百八十轮，仓库所有者：按钮太大，改成我们之前的风格）：原生 40px 描边大号。
+      // 「查看全部」改为与频道 Tab 胶囊同规格（28px 高、13px 字、--bwt-control-fill 轻玻璃）；
+      // 上一页 / 下一页 / 新建播放列表改为同材质、同高度的 28px 圆钮（材质同 bwt-shelf-arrow-button）
+      // 「查看全部」是 a、翻页钮是 button，两种都要
+      #menu-container :is(button, a).ytSpecButtonShapeNextHost {
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 14px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        line-height: 28px !important;
+        border: none !important;
+        border-radius: var(--bwt-control-radius, 999px) !important;
+        background: var(--bwt-control-fill) !important;
+        backdrop-filter: var(--bwt-filter-glass-1) !important;
+        -webkit-backdrop-filter: var(--bwt-filter-glass-1) !important;
+        box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-1) !important;
+        color: var(--bwt-text-2) !important;
+        transition:
+          background 200ms ease,
+          color 200ms ease !important;
+
+        &:hover {
+          background: var(--bwt-fill-2) !important;
+          color: var(--bwt-text-1) !important;
+        }
+
+        &[aria-disabled="true"] {
+          opacity: 0.4 !important;
+        }
+
+        [class*="contribYtLightShape"] {
+          display: none !important;
+        }
+      }
+
+      #menu-container button.ytSpecButtonShapeNextIconButton {
+        width: 28px !important;
+        min-width: 28px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        color: var(--bwt-text-1) !important;
+
+        .ytSpecButtonShapeNextIcon {
+          width: 18px !important;
+          height: 18px !important;
+          margin: 0 !important;
+
+          :is(yt-icon, span, div, svg) {
+            width: 18px !important;
+            height: 18px !important;
+          }
+        }
+      }
+
+      #contents.style-scope.ytd-rich-shelf-renderer {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 0 !important;
+        width: auto !important;
+        max-width: none !important;
+        margin-left: calc(var(--ytd-rich-grid-item-margin, 16px) / -2) !important;
+        margin-right: calc(var(--ytd-rich-grid-item-margin, 16px) / -2) !important;
+      }
+
+      // 卡宽向下取整：原生按取整后的 offsetWidth 算每页平移量，1500 宽下卡宽 255.5px 时每页平移 1088px、比整行多 2px，第 2 页起左缘偏移
+      #contents.style-scope.ytd-rich-shelf-renderer > ytd-rich-item-renderer {
+        flex: none !important;
+        width: round(
+          down,
+          calc(100% / var(--ytd-rich-grid-items-per-row, 4) - var(--ytd-rich-grid-item-margin, 16px)),
+          1px
+        ) !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        margin: 0 calc(var(--ytd-rich-grid-item-margin, 16px) / 2) !important;
+      }
+    }
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // 7. 频道大头部（Banner 横幅、大头像、订阅按钮与外链标签）全面美化
+  // ══════════════════════════════════════════════════════════════════
+  :is(ytd-browse[page-subtype="channels"], ytd-browse[data-bwt-page-header-renderer]) {
+    // 频道大头部顶层容器与 Banner 顶层容器：唯二负责设置两端边距，严格与主内容区垂直基准线（113px）绝对对齐
+    :is(#page-header-banner, #page-header) {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-left: calc(var(--bwt-channel-side-padding, 107px) - 8px) !important;
+      padding-right: calc(var(--bwt-channel-side-padding, 107px) - 8px) !important;
+      box-sizing: border-box !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+
+    // 内层所有的子容器、Sizer、View-Model：内边距全部清零，宽度撑满 100%，坚决杜绝多层叠加 padding
+    :is(
+      #page-header-banner-sizer,
+      yt-image-banner-view-model,
+      .page-header-banner-view-model-wiz,
+      yt-page-header-renderer,
+      yt-page-header-view-model,
+      .page-header-view-model-wiz,
+      .ytPageHeaderViewModelContent,
+      .ytPageHeaderViewModelHeadline,
+      .ytPageHeaderViewModelTitleContainer
+    ) {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    // 频道横幅 Banner 图片：居中优雅留白与 16px 圆角，撑满版心
+    :is(
+      #page-header-banner,
+      #page-header-banner-sizer,
+      yt-image-banner-view-model,
+      .page-header-banner-view-model-wiz,
+      #header ytd-c4-tabbed-header-renderer #banner,
+      #banner.ytd-c4-tabbed-header-renderer,
+      #header #banner
+    ) {
+      border-radius: var(--bwt-radius, 16px) !important;
+      overflow: hidden !important;
+      margin: 12px 0 16px 0 !important;
+
+      :is(img, .ytCoreImageHost, .page-header-banner-view-model-wiz__banner) {
+        border-radius: var(--bwt-radius, 16px) !important;
+        overflow: hidden !important;
+        box-shadow: var(--bwt-shadow-1) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        object-fit: cover !important;
+      }
+    }
+
+    // 频道大头像与信息布局：左边缘与首个 Tab 铅垂线（113px）绝对垂直对齐
+    :is(yt-page-header-view-model, .page-header-view-model-wiz, #channel-header) {
+      margin-bottom: 8px !important;
+      padding-top: 4px !important;
+
+      // 频道大头像
+      :is(
+        #avatar,
+        yt-avatar-shape,
+        .yt-spec-avatar-shape,
+        .page-header-view-model-wiz__avatar,
+        yt-decorated-avatar-view-model
+      ) {
+        border-radius: 50% !important;
+        margin-left: 0 !important;
+      }
+
+      // 频道名称加粗深邃
+      :is(#channel-name, .dynamicTextViewModelH1, h1) {
+        font-size: 24px !important;
+        font-weight: 700 !important;
+        color: var(--bwt-text-1) !important;
+        letter-spacing: -0.01em !important;
+      }
+
+      // 频道元信息行（@handle · 订阅数 · 视频数）与简介（第五百三十一轮：YouTube 改版后新类名原色在深色下仍为 rgb(15,15,15)）
+      :is(
+        .ytPageHeaderViewModelContentMetadata,
+        .ytContentMetadataViewModelMetadataText,
+        .ytContentMetadataViewModelDelimiter,
+        .ytTruncatedTextTruncatedTextContent
+      ) {
+        color: var(--bwt-text-2) !important;
+      }
+
+      :is(.ytTruncatedTextInlineButton, .ytTruncatedTextAbsoluteButton) {
+        color: var(--bwt-text-1) !important;
+      }
+
+      // 外链小胶囊（如 Instagram 和另外 3 个链接）
+      :is(
+        .yt-core-attributed-string__link,
+        .ytAttributedStringLink,
+        [class*="page-header-view-model-wiz__page-header-link"]
+      ) {
+        display: inline-flex !important;
+        align-items: center !important;
+        color: var(--bwt-theme-color) !important;
+        text-decoration: none !important;
+        font-weight: 500 !important;
+
+        &:hover {
+          text-decoration: underline !important;
+        }
+      }
+
+      .ytAttributionViewModelSuffix .ytAttributedStringLink {
+        color: var(--bwt-text-1) !important;
+      }
+
+      // 频道订阅按钮：彻底重塑为 BewlyTube 标准高质感胶囊
+      :is(#subscribe-button, ytd-subscribe-button-renderer) {
+        :is(button, yt-button-shape button) {
+          height: 32px !important;
+          min-height: 32px !important;
+          max-height: 32px !important;
+          line-height: 32px !important;
+          border-radius: var(--bwt-control-radius, 999px) !important;
+          font-size: 13px !important;
+          font-weight: 600 !important;
+          padding: 0 16px !important;
+          border: none !important;
+          outline: none !important;
+          box-sizing: border-box !important;
+          cursor: pointer !important;
+          transition:
+            transform 200ms ease,
+            box-shadow 200ms ease,
+            background 200ms ease !important;
+
+          &:hover {
+            transform: none !important;
+          }
+        }
+
+        // 未订阅态（主题色实底 + 辉光）
+        ytd-subscribe-button-renderer:not([subscribed]) button,
+        yt-button-shape:not([aria-label*="已订阅"]):not([aria-label*="Subscribed"]) button {
+          background: var(--bwt-theme-color) !important;
+          color: #ffffff !important;
+          box-shadow: var(--bwt-glow-near), var(--bwt-shadow-2) !important;
+        }
+
+        // 已订阅态（平涂小控件风格，无假玻璃描边）
+        ytd-subscribe-button-renderer[subscribed] button,
+        yt-button-shape[aria-label*="已订阅"] button,
+        yt-button-shape[aria-label*="Subscribed"] button {
+          background: var(--bwt-control-fill) !important;
+          color: var(--bwt-text-1) !important;
+          box-shadow: var(--bwt-shadow-1) !important;
+
+          &:hover {
+            background: var(--bwt-fill-2) !important;
+          }
+        }
+      }
+    }
+
+    // 首页精选置顶视频大卡片（Featured Video）
+    ytd-channel-video-player-renderer {
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 24px !important;
+      margin-bottom: 28px !important;
+      padding: 0 !important;
+
+      #player-container {
+        border-radius: var(--bwt-radius, 12px) !important;
+        overflow: hidden !important;
+        box-shadow: var(--bwt-shadow-2) !important;
+      }
+
+      #title {
+        font-size: 18px !important;
+        font-weight: 600 !important;
+        color: var(--bwt-text-1) !important;
+        line-height: 1.4 !important;
+        margin-bottom: 8px !important;
+      }
+
+      #description {
+        font-size: 13px !important;
+        line-height: 1.6 !important;
+        color: var(--bwt-text-2) !important;
+      }
+    }
+
+    // 频道置顶内容（正在直播、首映等，ytd-channel-featured-content-renderer，第三百六十九轮）：
+    // 原生是 246px 小缩略图 + 右侧 16px 标题与两行简介、卡片只占 862px 的横向长条。
+    // 与上面精选置顶视频大卡片同规格：缩略图放大、封面圆角 + shadow-2，标题 18px / 600，简介 13px 次级色，间距 24px
+    ytd-channel-featured-content-renderer {
+      margin-bottom: 28px !important;
+
+      yt-lockup-view-model {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      .ytLockupViewModelHost {
+        gap: 24px !important;
+        align-items: flex-start !important;
+      }
+
+      // 原生悬停是一圈描边（Stroke），改由 common.scss 的补悬停层画（第三百七十轮）
+      .ytSpecTouchFeedbackShapeStroke {
+        display: none !important;
+      }
+
+      // 封面宽 360px：图源为 336×188 的 hqdefault，放到 560px 会明显发糊（第三百七十轮）
+      a.ytLockupViewModelContentImage {
+        flex: 0 0 360px !important;
+        width: 360px !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+
+        yt-thumbnail-view-model {
+          width: 100% !important;
+          max-width: none !important;
+          height: auto !important;
+          // 原生用 padding-top 56.25% 撑出 16:9，与 aspect-ratio 叠加会变成两倍高
+          padding-top: 0 !important;
+          aspect-ratio: 16 / 9 !important;
+          border-radius: var(--bwt-radius, 12px) !important;
+          overflow: hidden !important;
+          box-shadow: var(--bwt-shadow-2) !important;
+        }
+      }
+
+      .ytLockupViewModelMetadata {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        padding-top: 4px !important;
+      }
+
+      a.ytLockupMetadataViewModelTitle {
+        font-size: 18px !important;
+        font-weight: 600 !important;
+        line-height: 1.4 !important;
+        color: var(--bwt-text-1) !important;
+      }
+
+      .ytLockupMetadataViewModelMetadata {
+        margin-top: 8px !important;
+        font-size: 13px !important;
+        line-height: 1.6 !important;
+        color: var(--bwt-text-2) !important;
+      }
+
+      .ytContentMetadataViewModelMetadataTextMaxLines2 {
+        -webkit-line-clamp: 3 !important;
+        font-size: 13px !important;
+        line-height: 1.6 !important;
+      }
+    }
+
+    // 频道内横向滚动货架（为你推荐、专辑单曲、热门视频以及 Shorts 货架，彻底根治错位、一列折行与 hover 顶端截断）
+    :is(ytd-shelf-renderer, ytd-rich-shelf-renderer, ytd-reel-shelf-renderer) {
+      margin-top: 0 !important;
+      margin-bottom: 16px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      position: relative !important;
+      box-sizing: border-box !important;
+
+      #dismissible {
+        width: 100% !important;
+        max-width: 100% !important;
+        position: relative !important;
+      }
+
+      // 横向内容区撑满 100% 版心（彻底解决 Shorts 货架被 flex 压成 218px 从而竖排成一列的致命缺陷）
+      #contents.ytd-shelf-renderer,
+      #contents.ytd-reel-shelf-renderer {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        position: relative !important;
+        box-sizing: border-box !important;
+      }
+
+      // 横向列表容器：撑满整行，左右翻页按钮精准锚定在货架两端外沿
+      yt-horizontal-list-renderer {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        position: relative !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+        container-type: inline-size !important;
+
+        // 保持版心宽度的同时，在 #scroll-container 四周预留 12px 透明缓冲区（负外边距抵消），避免 12px 外扩 Hover 底板被左侧/上下削平
+        // （卡片悬停外扩统一为 12px，第三百六十五轮）
+        #scroll-outer-container {
+          width: 100% !important;
+          max-width: 100% !important;
+          overflow: visible !important;
+          container-type: inline-size !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          box-sizing: border-box !important;
+        }
+
+        #scroll-container {
+          width: calc(100% + 24px) !important;
+          max-width: calc(100% + 24px) !important;
+          overflow-x: auto !important;
+          overflow-y: hidden !important;
+          overscroll-behavior-y: auto !important;
+          touch-action: pan-y !important;
+          padding: 12px !important;
+          margin: -12px !important;
+          scroll-padding-left: 12px !important;
+          box-sizing: border-box !important;
+          scrollbar-width: none !important;
+          scroll-snap-type: x mandatory !important;
+          scroll-behavior: smooth !important;
+          &::-webkit-scrollbar {
+            display: none !important;
+          }
+        }
+
+        #items {
+          display: flex !important;
+          flex-direction: row !important;
+          align-items: flex-start !important;
+          gap: 16px !important;
+          padding-bottom: 4px !important;
+          width: max-content !important;
+          min-width: max-content !important;
+
+          > * {
+            scroll-snap-align: start !important;
+            scroll-snap-stop: normal !important;
+          }
+        }
+
+        // 翻页圆钮定位：保留优质居中探针 --bwt-shelf-arrow-top，动态精准对齐缩略图正中心，消除 Shorts 58px 偏差
+        #left-arrow,
+        #right-arrow {
+          position: absolute !important;
+          top: var(--bwt-shelf-arrow-top, calc(((100cqw - 48px) / 4) * 9 / 32)) !important;
+          transform: translateY(-50%) !important;
+          width: 36px !important;
+          min-width: 36px !important;
+          max-width: 36px !important;
+          height: 36px !important;
+          min-height: 36px !important;
+          max-height: 36px !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          z-index: 20 !important;
+          margin: 0 !important;
+          pointer-events: auto !important;
+          box-sizing: border-box !important;
+          transition: opacity 180ms ease !important;
+        }
+
+        // 翻页圆钮外置至 -48px：与视频封面拉开 12px 舒展呼吸距离，0 像素压覆画面；窄屏收敛为 -18px 防飞出视口
+        #left-arrow {
+          left: -48px !important;
+          right: auto !important;
+
+          @media (max-width: 1313px) {
+            left: -18px !important;
+          }
+        }
+
+        #right-arrow {
+          right: -48px !important;
+          left: auto !important;
+
+          @media (max-width: 1313px) {
+            right: -18px !important;
+          }
+        }
+
+        // Shorts 货架封面比例 9:16，中心线优先由动态探针确定
+        &[override-arrow-position-for-shorts] #left-arrow,
+        &[override-arrow-position-for-shorts] #right-arrow {
+          top: var(--bwt-shelf-arrow-top, calc(((100cqw - 64px) / 5) * 8 / 9)) !important;
+        }
+
+        // 非缩略图常规内容货架（例如社区帖子货架），垂直居中于货架本身，绝不乱飘
+        &:not(
+          :has(yt-thumbnail-view-model, ytd-thumbnail, ytd-playlist-thumbnail, yt-collection-thumbnail-view-model)
+        ) {
+          #left-arrow,
+          #right-arrow {
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+          }
+        }
+
+        // 子元素 .arrow 恢复在父容器内部自然居中，定宽 36px，彻底消除多层 absolute 导致的偏移错位
+        .arrow.yt-horizontal-list-renderer {
+          position: relative !important;
+          top: auto !important;
+          left: auto !important;
+          right: auto !important;
+          transform: none !important;
+          margin: 0 !important;
+          width: 36px !important;
+          height: 36px !important;
+        }
+
+        // 起始端与末端无内容可翻时彻底隐退，绝不生造空白或常驻禁用按钮
+        &[at-start] #left-arrow,
+        &[at-end] #right-arrow,
+        #left-arrow[hidden],
+        #right-arrow[hidden],
+        .arrow.yt-horizontal-list-renderer[hidden] {
+          display: none !important;
+          opacity: 0 !important;
+          pointer-events: none !important;
+        }
+      }
+
+      // Shorts 货架外层包裹命中时的翻页按钮居中对齐（保留 --bwt-shelf-arrow-top 探针优先）
+      &.ytd-reel-shelf-renderer,
+      &:is(ytd-reel-shelf-renderer) {
+        yt-horizontal-list-renderer {
+          #left-arrow,
+          #right-arrow {
+            top: var(--bwt-shelf-arrow-top, calc(((100cqw - 64px) / 5) * 8 / 9)) !important;
+          }
+        }
+      }
+
+      #title-container,
+      .ytd-rich-shelf-renderer #title-container {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        margin-top: 12px !important;
+        margin-bottom: 16px !important;
+
+        #title {
+          font-size: 18px !important;
+          font-weight: 600 !important;
+          color: var(--bwt-text-1) !important;
+          letter-spacing: -0.01em !important;
+        }
+      }
+
+      // 横向货架内的常规视频卡片尺寸：正好放 4 个（(100cqw - 3*16px)/4），清除原生自带 padding 使 4 张铺满且下一张 0px 外露
+      &:not(ytd-reel-shelf-renderer) #items.yt-horizontal-list-renderer > *,
+      #contents.ytd-rich-shelf-renderer > * {
+        width: calc((100cqw - 48px) / 4) !important;
+        min-width: calc((100cqw - 48px) / 4) !important;
+        max-width: calc((100cqw - 48px) / 4) !important;
+        flex: 0 0 calc((100cqw - 48px) / 4) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+      }
+
+      // 横向货架内的帖子卡片（ytd-post-renderer，第三百六十八轮）：上一条把子项内边距清零、压成 4 列，
+      // 帖子正文因此贴着卡片边、宽度只剩 310px。改为一排 3 张、恢复内边距，
+      // 与「帖子」分栏卡片同一规格：半透明底 + 发丝描边、不加模糊；同一排等高，配图圆角收进卡片
+      &:not(ytd-reel-shelf-renderer) #items.yt-horizontal-list-renderer > ytd-post-renderer {
+        width: calc((100cqw - 32px) / 3) !important;
+        min-width: calc((100cqw - 32px) / 3) !important;
+        max-width: calc((100cqw - 32px) / 3) !important;
+        flex: 0 0 calc((100cqw - 32px) / 3) !important;
+        align-self: stretch !important;
+        height: auto !important;
+        padding: 14px 18px 6px !important;
+        background: var(--bwt-elevated) !important;
+        border: none !important;
+        box-shadow: var(--bwt-glass-edge) !important;
+        border-radius: var(--bwt-radius, 12px) !important;
+        // 与卡片悬停同一条缓动、0.3s 淡入淡出（第三百七十轮：0.2s 只变投影显得突兀）
+        transition: box-shadow 0.3s cubic-bezier(0.05, 0, 0, 1) !important;
+
+        // 悬停：内容卡片按规范做阴影提升（第三百六十九轮）。不位移，避免指针在卡片边缘时悬停反复进出
+        &:hover {
+          box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-2) !important;
+        }
+
+        #attachments img,
+        #attachments yt-image,
+        #attachments #image-container {
+          border-radius: calc(var(--bwt-radius, 12px) - 4px) !important;
+        }
+      }
+
+      // 横向货架内的 Shorts 竖屏短视频卡片：正好放 5 个（(100cqw - 4*16px)/5），清除原生自带 padding
+      &.ytd-reel-shelf-renderer #items.yt-horizontal-list-renderer > *,
+      &:is(ytd-reel-shelf-renderer) #items.yt-horizontal-list-renderer > * {
+        width: calc((100cqw - 64px) / 5) !important;
+        min-width: calc((100cqw - 64px) / 5) !important;
+        max-width: calc((100cqw - 64px) / 5) !important;
+        flex: 0 0 calc((100cqw - 64px) / 5) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+
+        ytm-shorts-lockup-view-model-v2,
+        ytm-shorts-lockup-view-model,
+        .shortsLockupViewModelHost,
+        .shortsLockupViewModelHostThumbnailParentContainer {
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+      }
+
+      // 清除货架内现代卡片 ytLockupViewModelUpdatedCompactPadding 自带的左右 8px 内边距，使缩略图真正铺满列宽
+      #items.yt-horizontal-list-renderer .ytLockupViewModelHost.ytLockupViewModelUpdatedCompactPadding {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+
+      // 现代卡片 yt-lockup-view-model 圆角与封面比例规范
+      yt-lockup-view-model,
+      .ytLockupViewModelHost {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+
+        yt-thumbnail-view-model,
+        .ytThumbnailViewModelHost {
+          border-radius: var(--bwt-radius, 12px) !important;
+          overflow: hidden !important;
+          aspect-ratio: 16 / 9 !important;
+          width: 100% !important;
+
+          img,
+          .ytThumbnailViewModelImage {
+            border-radius: var(--bwt-radius, 12px) !important;
+            object-fit: cover !important;
+            width: 100% !important;
+            height: 100% !important;
+          }
+        }
+      }
+
+      // 横向滚动左右悬浮翻页按钮：36px 毛玻璃圆钮
+      :is(
+        #left-arrow,
+        #right-arrow,
+        #left-arrow-button,
+        #right-arrow-button,
+        .arrow.yt-horizontal-list-renderer,
+        .ytd-rich-shelf-renderer #left-arrow-button,
+        .ytd-rich-shelf-renderer #right-arrow-button
+      ) {
+        :is(yt-button-shape button, button) {
+          @include bwt-shelf-arrow-button;
+        }
+      }
+    }
+
+    // 播放列表 Tab：排序下拉按钮（仅给唯一外层触发器套单层毛玻璃，内部清零防双层套娃边框）
+    :is(
+      yt-sort-filter-sub-menu-renderer,
+      #sub-menu ytd-sort-filter-sub-menu-renderer,
+      ytd-channel-sub-menu-renderer #sort-menu
+    ) {
+      margin-bottom: 18px !important;
+
+      > yt-button-shape button,
+      :is(tp-yt-paper-menu-button #trigger, yt-dropdown-menu tp-yt-paper-menu-button #trigger) {
+        height: 28px !important;
+        min-height: 28px !important;
+        max-height: 28px !important;
+        line-height: 28px !important;
+        padding: 0 14px !important;
+        border-radius: var(--bwt-control-radius, 999px) !important;
+        border: none !important;
+        outline: none !important;
+        background: var(--bwt-elevated) !important;
+        backdrop-filter: var(--bwt-filter-glass-1) !important;
+        color: var(--bwt-text-2) !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-1) !important;
+        cursor: pointer !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition:
+          transform 200ms ease,
+          background 200ms ease !important;
+
+        &:hover {
+          transform: none !important;
+          color: var(--bwt-text-1) !important;
+          background: var(--bwt-elevated-hover) !important;
+        }
+
+        :is(tp-yt-paper-button, button, div, yt-button-shape) {
+          background: transparent !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          box-shadow: none !important;
+          border: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          height: auto !important;
+          min-height: 0 !important;
+        }
+
+        yt-icon,
+        svg {
+          width: 16px !important;
+          height: 16px !important;
+          margin-right: 6px !important;
+        }
+      }
+    }
+
+    // 播放列表卡片与音乐专辑发布作品（ytd-playlist-thumbnail）规范化
+    :is(ytd-grid-playlist-renderer, ytd-playlist-video-renderer, ytd-compact-playlist-renderer) {
+      contain: layout;
+
+      #thumbnail,
+      ytd-playlist-thumbnail {
+        border-radius: var(--bwt-radius, 12px) !important;
+        overflow: hidden !important;
+
+        img {
+          border-radius: var(--bwt-radius, 12px) !important;
+        }
+      }
+
+      #video-title {
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        color: var(--bwt-text-1) !important;
+        line-height: 1.4 !important;
+      }
+    }
+
+    // 播放列表与音乐专辑缩略图（ytd-playlist-thumbnail）全站标准 16:9 比例与圆角隔离
+    ytd-playlist-thumbnail {
+      aspect-ratio: 16 / 9 !important;
+      width: 100% !important;
+      position: relative !important;
+      display: block !important;
+      overflow: hidden !important;
+      border-radius: var(--bwt-radius, 12px) !important;
+
+      a#thumbnail {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        display: block !important;
+      }
+
+      #playlist-thumbnails,
+      ytd-playlist-custom-thumbnail-renderer,
+      yt-image,
+      img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        display: block !important;
+      }
+    }
+
+    // 帖子列：原生 ytd-backstage-items 限宽 642px，比下面帖子卡片的 860px 上限还窄，放到同宽（第三百六十七轮）
+    ytd-backstage-items {
+      max-width: 860px !important;
+    }
+
+    // 社区帖子卡片（Community / Posts）：对齐页面内容卡片规范，单层半透明底 + 发丝描边（内层保持透明，防双层嵌套）
+    ytd-backstage-post-thread-renderer,
+    ytd-backstage-post-renderer:not(ytd-backstage-post-thread-renderer *) {
+      background-color: var(--bwt-elevated) !important;
+      border-radius: var(--bwt-radius, 14px) !important;
+      box-shadow: var(--bwt-glass-edge) !important;
+      padding: 20px 24px !important;
+      margin-bottom: 24px !important;
+      width: 100% !important;
+      max-width: 860px !important;
+      border: none !important;
+      box-sizing: border-box !important;
+
+      ytd-backstage-post-renderer {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+
+      #author-thumbnail {
+        border-radius: 50% !important;
+      }
+
+      #content-text {
+        font-size: 14.5px !important;
+        line-height: 1.6 !important;
+        color: var(--bwt-text-1) !important;
+      }
+
+      #toolbar {
+        margin-top: 16px !important;
+      }
+    }
+
+    // 直播与空状态信息提示（ytd-message-renderer）
+    ytd-message-renderer {
+      padding: 60px 24px !important;
+      text-align: center !important;
+      box-sizing: border-box !important;
+
+      #message {
+        color: var(--bwt-text-2) !important;
+        font-size: 16px !important;
+        font-weight: 500 !important;
+      }
+
+      #sub-message {
+        color: var(--bwt-text-3) !important;
+        font-size: 13px !important;
+        margin-top: 8px !important;
+      }
+    }
+  }
+}

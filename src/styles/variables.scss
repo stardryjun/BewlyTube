@@ -1,0 +1,491 @@
+// `:host` here must stay scoped to #bewlytube (our own shadow host, see contentScripts/index.ts).
+// Safari applies extension content styles as user stylesheets, and WebKit injects
+// user stylesheets into every shadow tree on the page — a bare `:host` would then
+// match third-party shadow hosts too and leak
+// light theme variables into them, making comment text unreadable in dark mode.
+:host(#bewlytube),
+:root {
+  --bwt-page-max-width: 2280px;
+  // 首页等网格页内容区左右留白（不含 Dock 避让）：窄屏 24px，随视口放宽，1500px 宽时 60px，封顶 64px
+  --bwt-page-gutter: clamp(24px, 4vw, 64px);
+
+  --bwt-base-font-size: 14.8px;
+
+  --bwt-radius: 12px;
+  --bwt-radius-half: calc(var(--bwt-radius) / 2);
+
+  // Radius for interactive controls (buttons, tabs, dock items, search field).
+  // Overridden together with `--bwt-radius` by the corner-style setting below.
+  --bwt-control-radius: 12px;
+
+  --bwt-top-bar-height: 64px;
+
+  // #region Filters
+  // 全站毛玻璃的模糊（浮层、下选框、通知栏等「始终是毛玻璃」的表面用它，不受全局开关影响）
+  --bwt-filter-glass-1: blur(20px) saturate(180%);
+
+  // Apply this to the logo mark if it is an image with the brand color
+  // Change it to glow effect to matches the user's theme color
+  --bwt-filter-icon-glow: saturate(0) brightness(2) drop-shadow(0 0 0.2px white)
+    drop-shadow(0 0 0.5px var(--bwt-theme-color)) drop-shadow(0 0 0.5px var(--bwt-theme-color))
+    drop-shadow(0 0 0.5px var(--bwt-theme-color)) drop-shadow(0 0 2px var(--bwt-theme-color-80));
+  // #endregion
+
+  // #region Shadows
+  // The shadows of the card, button, and other slightly elevated components1
+  --bwt-shadow-1: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+
+  // The shadows of the top bar, header, elevated fixed buttons/cards and other components that are in the a fixed or sticky position
+  --bwt-shadow-2: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.06);
+
+  // The shadows of the popover, dropdown
+  --bwt-shadow-3: 0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.08);
+
+  // Only used in the dialog
+  --bwt-shadow-4:
+    0 34px 50px -20px rgb(0 0 0 / 0.14), 0 32px 45px -12px rgb(0 0 0 / 0.1), 0 30px 40px -8px rgb(0 0 0 / 0.12);
+
+  // #endregion
+
+  // #region Theme Color & Status Colors
+  // To add a hover effect to theme or status colors, use the `--bwt-*-color` for the base color and `--bwt-*-color-80` for the hover state
+
+  // 品牌字标（「Bewly / Tube」）的文字色（第五百轮）：两套主题都是正文色
+  --bwt-logo-color: var(--bwt-text-1);
+  // 品牌标志渐变的亮端 / 暗端（第五百零一轮）：由主题色在 OKLCH 里调亮 / 调暗，主色端就是 --bwt-theme-color。
+  // 默认主题色 #dc2828 时约为素材原色 #ff6b6b / #991b1b（utils/brand.ts）
+  --bwt-brand-light: oklch(from var(--bwt-theme-color) calc(l + 0.12) calc(c * 0.9) h);
+  --bwt-brand-dark: oklch(from var(--bwt-theme-color) calc(l - 0.13) calc(c * 0.75) h);
+  // 搜索浮层（第五百零七轮）：大 Logo 字标的白色光晕、YouTube 标志里的白色播放三角；遮罩底色（深色主题见下方暗色块）。
+  // 第五百零八轮：浅色主题的遮罩由 28% 黑（盖在浅色页面上整片发灰，仓库所有者：「浅色模式很糟糕」）改为半透明白 —— 浅色下是提亮成一层磨砂，
+  // 深色下才是压暗。
+  // 第五百零九轮：浅色主题下字标改为不发光（仓库所有者：「黑字冒白光还是有点奇怪」）；
+  // 第五百一十轮：改为「黑光」（仓库所有者：「我觉得还是要发光效果的。哪怕是黑光」）—— 光晕色取正文色、整体不透明度 50%，
+  // 三层叠加（20% / 60% / 80%）后不至于糊成一团。深色主题见下方暗色块（白光）
+  --bwt-brand-glow-word: hsl(217 19% 10% / 0.5);
+  --bwt-brand-play: #fff;
+  --bwt-search-scrim: rgb(255 255 255 / 0.55);
+
+  --bwt-brand-youtube-red: hsl(0 72% 51%);
+
+  // In light mode use the black; in dark mode use white
+  --bwt-theme-color-auto: var(--bwt-text-1);
+
+  --bwt-theme-color: #dc2828;
+  --bwt-theme-color-10: color-mix(in oklab, var(--bwt-theme-color), transparent 90%);
+  --bwt-theme-color-20: color-mix(in oklab, var(--bwt-theme-color), transparent 80%);
+  --bwt-theme-color-30: color-mix(in oklab, var(--bwt-theme-color), transparent 70%);
+  --bwt-theme-color-35: color-mix(in oklab, var(--bwt-theme-color), transparent 65%);
+  --bwt-theme-color-40: color-mix(in oklab, var(--bwt-theme-color), transparent 60%);
+  --bwt-theme-color-45: color-mix(in oklab, var(--bwt-theme-color), transparent 55%);
+  --bwt-theme-color-50: color-mix(in oklab, var(--bwt-theme-color), transparent 50%);
+  --bwt-theme-color-55: color-mix(in oklab, var(--bwt-theme-color), transparent 45%);
+  --bwt-theme-color-60: color-mix(in oklab, var(--bwt-theme-color), transparent 40%);
+  --bwt-theme-color-65: color-mix(in oklab, var(--bwt-theme-color), transparent 35%);
+  --bwt-theme-color-70: color-mix(in oklab, var(--bwt-theme-color), transparent 30%);
+  --bwt-theme-color-75: color-mix(in oklab, var(--bwt-theme-color), transparent 25%);
+  --bwt-theme-color-80: color-mix(in oklab, var(--bwt-theme-color), transparent 20%);
+  --bwt-theme-color-85: color-mix(in oklab, var(--bwt-theme-color), transparent 15%);
+  --bwt-theme-color-90: color-mix(in oklab, var(--bwt-theme-color), transparent 10%);
+
+  --bwt-info-color: hsl(198 93% 60%);
+  --bwt-info-color-10: color-mix(in oklab, var(--bwt-info-color), transparent 90%);
+  --bwt-info-color-20: color-mix(in oklab, var(--bwt-info-color), transparent 80%);
+  --bwt-info-color-30: color-mix(in oklab, var(--bwt-info-color), transparent 70%);
+  --bwt-info-color-40: color-mix(in oklab, var(--bwt-info-color), transparent 60%);
+  --bwt-info-color-50: color-mix(in oklab, var(--bwt-info-color), transparent 50%);
+  --bwt-info-color-60: color-mix(in oklab, var(--bwt-info-color), transparent 40%);
+  --bwt-info-color-70: color-mix(in oklab, var(--bwt-info-color), transparent 30%);
+  --bwt-info-color-80: color-mix(in oklab, var(--bwt-info-color), transparent 20%);
+  --bwt-info-color-90: color-mix(in oklab, var(--bwt-info-color), transparent 10%);
+
+  --bwt-success-color: hsl(164 60% 40%);
+  --bwt-success-color-10: color-mix(in oklab, var(--bwt-success-color), transparent 90%);
+  --bwt-success-color-20: color-mix(in oklab, var(--bwt-success-color), transparent 80%);
+  --bwt-success-color-30: color-mix(in oklab, var(--bwt-success-color), transparent 70%);
+  --bwt-success-color-40: color-mix(in oklab, var(--bwt-success-color), transparent 60%);
+  --bwt-success-color-50: color-mix(in oklab, var(--bwt-success-color), transparent 50%);
+  --bwt-success-color-60: color-mix(in oklab, var(--bwt-success-color), transparent 40%);
+  --bwt-success-color-70: color-mix(in oklab, var(--bwt-success-color), transparent 30%);
+  --bwt-success-color-80: color-mix(in oklab, var(--bwt-success-color), transparent 20%);
+  --bwt-success-color-90: color-mix(in oklab, var(--bwt-success-color), transparent 10%);
+
+  --bwt-warning-color: hsl(48 90% 53%);
+  --bwt-warning-color-10: color-mix(in oklab, var(--bwt-warning-color), transparent 90%);
+  --bwt-warning-color-20: color-mix(in oklab, var(--bwt-warning-color), transparent 80%);
+  --bwt-warning-color-30: color-mix(in oklab, var(--bwt-warning-color), transparent 70%);
+  --bwt-warning-color-40: color-mix(in oklab, var(--bwt-warning-color), transparent 60%);
+  --bwt-warning-color-50: color-mix(in oklab, var(--bwt-warning-color), transparent 50%);
+  --bwt-warning-color-60: color-mix(in oklab, var(--bwt-warning-color), transparent 40%);
+  --bwt-warning-color-70: color-mix(in oklab, var(--bwt-warning-color), transparent 30%);
+  --bwt-warning-color-80: color-mix(in oklab, var(--bwt-warning-color), transparent 20%);
+  --bwt-warning-color-90: color-mix(in oklab, var(--bwt-warning-color), transparent 10%);
+
+  --bwt-error-color: hsl(358 75% 59%);
+  --bwt-error-color-10: color-mix(in oklab, var(--bwt-error-color), transparent 90%);
+  --bwt-error-color-20: color-mix(in oklab, var(--bwt-error-color), transparent 80%);
+  --bwt-error-color-30: color-mix(in oklab, var(--bwt-error-color), transparent 70%);
+  --bwt-error-color-40: color-mix(in oklab, var(--bwt-error-color), transparent 60%);
+  --bwt-error-color-50: color-mix(in oklab, var(--bwt-error-color), transparent 50%);
+  --bwt-error-color-60: color-mix(in oklab, var(--bwt-error-color), transparent 40%);
+  --bwt-error-color-70: color-mix(in oklab, var(--bwt-error-color), transparent 30%);
+  --bwt-error-color-80: color-mix(in oklab, var(--bwt-error-color), transparent 20%);
+  --bwt-error-color-90: color-mix(in oklab, var(--bwt-error-color), transparent 10%);
+  // #endregion
+
+  // #region Text colors
+  // In light mode, use black; in dark mode, use white
+  --bwt-text-auto: white;
+
+  --bwt-text-1: hsl(217 19% 10%);
+
+  // It can also be used for the text that is followed or subscribed to
+  --bwt-text-2: hsl(215 19% 24% / 80%);
+
+  --bwt-text-3: hsl(215 19% 28% / 60%);
+
+  // It can also be used for the text that is disabled
+  --bwt-text-4: hsl(215 19% 36% / 40%);
+  // #endregion
+
+  // #region Webpage background colors
+  // Used as a webpage background color, but not on the YouTube homepage
+  --bwt-bg: hsl(0 0% 100%);
+
+  // Used as the background color of the YouTube homepage
+  --bwt-homepage-bg: hsl(240 31% 96%);
+  --bwt-homepage-bg-mask-opacity: 0;
+  --bwt-homepage-bg-mask: hsl(240 31% 96% / var(--bwt-homepage-bg-mask-opacity));
+
+  // 主题色渐变（第五百二十九～五百三十一轮，docs/02 §6 第 44 条）：页面顶部三段平滑淡入、顶栏渐隐至透明消除底部接缝
+  --bwt-theme-gradient-page: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bwt-theme-color) 14%, transparent) 0%,
+    color-mix(in srgb, var(--bwt-theme-color) 5%, transparent) 28%,
+    transparent 56%
+  );
+  --bwt-theme-gradient-top-bar: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bwt-theme-color) 16%, transparent) 0%,
+    transparent 100%
+  );
+  // #endregion
+
+  // Opacity of every translucent surface (top bar, dock, dialogs, cards). The source repo
+  // ships 0.68, which over a bright page leaves light mode looking like milk: the surface,
+  // the cards on it and the page behind it all land within a few percent of each other.
+  // One number drives both themes, so raising it fixes light mode without splitting the
+  // two styles apart.
+  --bwt-content-opacity: 0.68;
+
+  // #region Content colors, used to buttons, cards, popover and so on
+  // Variable names that don't contain `solid` are used to frosted glass effect elements
+
+  // `--bwt-content-*` for the flat background elements
+  // #region `--bwt-content-*` background colors
+  --bwt-content: hsl(0 0% 100% / var(--bwt-content-opacity));
+  --bwt-content-hover: hsl(0 0% 85% / var(--bwt-content-opacity));
+  --bwt-content-alt: hsl(240 31% 95% / var(--bwt-content-opacity));
+  --bwt-content-alt-hover: hsl(240 31% 80% / var(--bwt-content-opacity));
+
+  --bwt-content-solid: hsl(0 0% 100%);
+  --bwt-content-solid-hover: hsl(0 0% 85%);
+  --bwt-content-alt-solid: hsl(240 31% 95%);
+  --bwt-content-alt-solid-hover: hsl(240 31% 80%);
+  // #endregion
+
+  // `--bwt-elevated-*` for popup, dialog and difference layers with difference elevation levels
+  // #region `--bwt-elevated-*` background colors
+  --bwt-elevated: hsl(0 0% 100% / var(--bwt-content-opacity));
+  --bwt-elevated-hover: hsl(0 0% 85% / var(--bwt-content-opacity));
+  --bwt-elevated-alt: var(--bwt-content-alt);
+  --bwt-elevated-alt-hover: var(--bwt-content-alt-hover);
+
+  --bwt-elevated-solid: hsl(0 0% 100%);
+  --bwt-elevated-solid-hover: hsl(0 0% 85%);
+  --bwt-elevated-alt-solid: var(--bwt-content-alt-solid);
+  --bwt-elevated-alt-solid-hover: var(--bwt-content-alt-solid-hover);
+  // #endregion
+  // #endregion
+
+  // #region Gray semi-transparent colors
+  // You can used for buttons, input fields and the other components on the top of elements
+  --bwt-fill-1: rgb(131 131 145 / 15%);
+
+  // Used this for hovering color if it within the top layer of elements,
+  // not just when hovering over the element itself; otherwise, use `--bwt-content-*-hover` or `--bwt-elevated--hover`
+  --bwt-fill-2: rgb(131 131 145 / 30%);
+
+  // You can used for the disabled state of elements on the top layer
+  --bwt-fill-3: rgb(131 131 145 / 45%);
+
+  // You can use this as the frosted glass mask, such as on the right side of the "Watch Later" page panel and the "Favorites" page panel
+  --bwt-fill-4: rgb(131 131 145 / 60%);
+
+  --bwt-fill-alt: rgb(255 255 255 / 45%);
+
+  // 小控件（Dock 图标项、设置侧栏项、分类胶囊、小圆钮）的底色：参考蓝本的平涂灰，
+  // 不带描边、不带模糊 —— 控件坐在毛玻璃面板上，自己再做成「玻璃气泡」就是液态玻璃那一套（第三百三十轮）
+  --bwt-control-fill: var(--bwt-fill-alt);
+
+  // 下拉框选项的悬停 / 选中（第三百六十八轮）：深色下高光比面板更亮，读成一层玻璃高光；
+  // 浅色面板本身就是白色，灰色填充会读成一块灰，这里用「更白的底 + 发丝描边 + 轻投影」做出浮在面板上的玻璃高光。
+  // 深色块里取原先的 fill-2 / fill-1、无描边投影，深色外观不变
+  // 第三百六十九轮的白色 55% / 90% + 投影太亮、像一块白片；第三百七十一轮在白色下垫灰不讨喜。
+  // 第三百七十二轮（仓库所有者定）：第三百七十轮的淡白，悬停与选中都加一圈发丝描边——白色页面背景上靠描边显形
+  --bwt-option-hover-fill: rgb(255 255 255 / 30%);
+  --bwt-option-hover-shadow: var(--bwt-glass-edge);
+  --bwt-option-selected-fill: rgb(255 255 255 / 50%);
+  --bwt-option-selected-shadow: var(--bwt-glass-edge);
+
+  // This color is used in skeleton screens
+  --bwt-skeleton: var(--bwt-fill-2);
+  // #endregion
+
+  --bwt-border-color: rgb(131 131 145 / 18%);
+
+  // 播放器内弹层（设置齿轮菜单等）的底色：播放器界面文字恒为白色、不跟主题，
+  // 所以两套主题都取深色 `--bwt-elevated` 那一档，只统一模糊 / 描边 / 圆角（第三百二十七轮）
+  --bwt-player-popup-fill: hsl(230 8% 16% / 0.68);
+
+  // 直接压在视频画面上的浮层控件（Shorts 画面上的播放 / 音量 / 右侧按钮组）的底色（第四百七十四轮）：
+  // 与 --bwt-player-popup-fill 同色相，透明度降到 0.36，亮画面上也能透出糊开的画面；白色图标原生自带投影，仍可辨认
+  --bwt-player-overlay-fill: hsl(230 8% 16% / 0.36);
+
+  // 叠在视频画面上的白字阴影（第四百七十二轮）：Shorts 简介区原生用 filter: drop-shadow 给整块加阴影，
+  // 但 filter 会截断里面毛玻璃的取样，改为只给文字加 text-shadow，取原生同一组值；画面上文字恒白，两套主题同值
+  --bwt-overlay-text-shadow: 0 1px 4px hsl(0 0% 0% / 0.3);
+
+  // 封面观看进度条的轨道：总压在封面图片上，两套主题都取同一档白色半透明（参考蓝本 BewlyCat 历史记录的
+  // 「白色 60% 轨道 + 主题色进度段」，第三百六十六轮）
+  --bwt-thumb-progress-track: hsl(0 0% 100% / 0.6);
+
+  // #region 主题色色板（设置 → 外观）
+  // 选中的色块描边。**两套主题都用白色**：色块本身已经是一块饱和的颜色，
+  // 描边要读成"高光"；用 `--bwt-text-1` 的话浅色下是一圈接近纯黑的框（第十六轮用户反馈）。
+  // 只在亮色块里声明一次，暗色直接沿用。
+  // #endregion
+  --bwt-swatch-ring: white;
+
+  // #region Corner style (settings → Appearance)
+  // One setting drives the whole UI, so components only ever reference the tokens above.
+  // `round` = pill/circular controls, `rounded` = the source repo's 12px, `square` = crisp.
+  // #endregion
+
+  // #region Segmented controls (home tabs, grid layout switcher)
+  // Named on purpose: the planned theme-colour setting retargets these four tokens
+  // instead of every component hard-coding colours of its own.
+  --bwt-segmented-bg: var(--bwt-elevated);
+  --bwt-segmented-text: var(--bwt-text-2);
+  --bwt-segmented-hover-bg: var(--bwt-fill-2);
+  --bwt-segmented-hover-text: var(--bwt-text-1);
+  --bwt-segmented-active-bg: var(--bwt-theme-color);
+  --bwt-segmented-active-text: white;
+  // #endregion
+
+  // 开关圆点（第五百八十二轮起原生 switch-shape 改用 Radio.vue 外观，两处共用；两套主题都是白点）
+  --bwt-switch-knob: white;
+
+  // #region 毛玻璃（全站唯一的玻璃材质）
+  // 第三百二十五轮裁决：全站玻璃 = 第 324 轮「关闭液态玻璃」时通知栏的样子 ——
+  // `--bwt-elevated` 半透明底 + 20px 模糊 + 一圈 1px 发丝描边，没有白色高光与内部散射。
+  // 第三百二十九轮：液态玻璃（SVG 折射滤镜、半透明白填充、内部散射）从代码里彻底删除，统一走毛玻璃。
+  // #endregion
+  --bwt-glass-edge: inset 0 0 0 1px var(--bwt-border-color);
+
+  // #region 辉光（选中态/悬停的主题色光晕）
+  // 抽成令牌的唯一目的是「全局关闭」：`:host(.disable-glow)` 把四个令牌置为透明，
+  // 一处生效、全站生效。否则每个组件都要各写一份 `--no-glow` 覆盖。
+  // #endregion
+  --bwt-glow-near: 0 0 6px var(--bwt-theme-color-80);
+  --bwt-glow-far: 0 4px 28px var(--bwt-theme-color-65), 0 0 12px var(--bwt-theme-color-35);
+  --bwt-glow-active: 0 4px 22px var(--bwt-theme-color-85), 0 0 10px var(--bwt-theme-color-45);
+
+  // #region 受「全局毛玻璃效果」开关控制的表面（顶栏、Dock、设置面板）
+  // 一个变量决定「背后怎么处理」，这些表面都只引用它 —— 开关改一次，全站一起变。
+  // 关闭时由文件末尾 no-glass 块换成实色、去掉模糊。
+  // #endregion
+  --bwt-material-blur: blur(20px) saturate(180%);
+  --bwt-material-fill: var(--bwt-elevated);
+}
+
+:host(#bewlytube.dark),
+:root.dark,
+:root[dark],
+html[dark],
+[dark] {
+  // dark mode
+
+  // #region shadow
+  --bwt-shadow-1: 0 4px 6px -1px rgb(0 0 0 / 0.18), 0 2px 4px -2px rgb(0 0 0 / 0.14);
+  --bwt-shadow-2: 0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.16);
+  --bwt-shadow-3: 0 20px 25px -5px rgb(0 0 0 / 0.22), 0 8px 10px -6px rgb(0 0 0 / 0.18);
+  --bwt-shadow-4:
+    0 34px 50px -20px rgb(0 0 0 / 0.24), 0 32px 45px -12px rgb(0 0 0 / 0.2), 0 30px 40px -8px rgb(0 0 0 / 0.22);
+
+  // 边缘内发光：第三百二十五轮起沿用 :root 的透明值，这里不再覆盖。
+  // #endregion
+
+  // #region 玻璃层（暗色）
+  //
+  // 发丝描边在两套主题里**同值**，直接沿用 :root 里的声明，这里不再覆盖。
+  // 发丝描边本身取 `--bwt-border-color`，深色下已经是 26% 的灰，不会读成白棱（§5.3 坑 ⑩ 的约束仍然满足）。
+  // 底色同样沿用 `--bwt-material-fill: var(--bwt-elevated)`，深色的 `--bwt-elevated` 在下方定义。
+  // #endregion
+  // #region 辉光（暗色 · 丰满自然的360度漫射光晕）
+  // 360 度圆润同心向外自然漫射衰减，杜绝任何偏心下沉与容器硬切断口
+  // #endregion
+  --bwt-glow-near: 0 0 6px var(--bwt-theme-color-80);
+  --bwt-glow-far: 0 4px 30px var(--bwt-theme-color-70), 0 0 14px var(--bwt-theme-color-40);
+  --bwt-glow-active: 0 4px 24px var(--bwt-theme-color-90), 0 0 12px var(--bwt-theme-color-55);
+
+  --bwt-logo-color: var(--bwt-text-1);
+  --bwt-search-scrim: rgb(0 0 0 / 0.45);
+  --bwt-brand-glow-word: #fff;
+
+  --bwt-theme-color-auto: var(--bwt-text-1);
+
+  // #region 文字（第三十三轮：深色重构第二步）
+  // 原来正文是 98% 白，压在近黑底上接近 20:1 的对比度。人眼舒服的区间在 12–17:1，
+  // 超过之后字形边缘会"晕开"（尤其非 Retina 屏），是廉价感的来源之一。
+  //
+  // 参照：GitHub `#E6EDF3`（≈92%）、Vercel `#EDEDED`（≈93%）、Linear `#F7F8F8`（≈97%）。
+  // 我们落到 93% —— 和 GitHub / Vercel 一档，标题依然清晰，但不再刺。
+  // 次要文字按同样幅度往下带，保持档与档之间的间距不被压扁。
+  // #endregion
+  --bwt-text-auto: black;
+  --bwt-text-1: hsl(215 16% 93%);
+  --bwt-text-2: hsl(215 16% 86% / 80%);
+  --bwt-text-3: hsl(215 16% 78% / 60%);
+  --bwt-text-4: hsl(215 16% 70% / 40%);
+
+  // #region 底色与明度阶梯（第三十三轮：往 Linear / Vercel 那条路走）
+  //
+  // 原来底色是 `hsl(230 12% 4%)` —— 比 YouTube 自己的 `#0F0F0F`（≈6%）还黑，
+  // 而四个层次 4/10/13/15 总共只占 11 个百分点，全挤在底部。
+  // 后果是卡片和背景分不开、浮层和卡片也分不开，只能靠往里加白，一加白就发灰
+  // （前面几轮一直在打的"灰雾"就是这么来的）。
+  //
+  // 参照现代的深色（GitHub 7.5/11/14/17、Linear 6/9/13、Vercel 0/4/12）：
+  // **底色整体抬高、每档之间留出可辨的差**，靠亮度阶梯而不是靠发光来表达层次。
+  //
+  // 另外把色相饱和度从 12% 降到 8%：原来那点蓝味在近黑处会发"电子感"，
+  // 抬高明度之后更是明显。现在是很轻的中性冷灰。
+  // #endregion
+  --bwt-bg: hsl(230 8% 7%);
+  --bwt-homepage-bg: hsl(230 8% 7%);
+  --bwt-homepage-bg-mask: hsl(230 8% 7% / var(--bwt-homepage-bg-mask-opacity));
+  --bwt-theme-gradient-page: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bwt-theme-color) 20%, transparent) 0%,
+    color-mix(in srgb, var(--bwt-theme-color) 8%, transparent) 28%,
+    transparent 56%
+  );
+  --bwt-theme-gradient-top-bar: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bwt-theme-color) 20%, transparent) 0%,
+    transparent 100%
+  );
+
+  --bwt-content: hsl(230 8% 11% / var(--bwt-content-opacity));
+  --bwt-content-hover: hsl(230 8% 22% / var(--bwt-content-opacity));
+  --bwt-content-alt: hsl(235 9% 14% / var(--bwt-content-opacity));
+  --bwt-content-alt-hover: hsl(235 9% 26% / var(--bwt-content-opacity));
+
+  --bwt-content-solid: hsl(230 8% 11%);
+  --bwt-content-solid-hover: hsl(230 8% 22%);
+  --bwt-content-alt-solid: hsl(235 9% 14%);
+  --bwt-content-alt-solid-hover: hsl(235 9% 26%);
+
+  --bwt-elevated: hsl(230 8% 16% / var(--bwt-content-opacity));
+  --bwt-elevated-hover: hsl(230 8% 28% / var(--bwt-content-opacity));
+  --bwt-elevated-alt: var(--bwt-elevated);
+  --bwt-elevated-alt-hover: var(--bwt-elevated-hover);
+
+  --bwt-elevated-solid: hsl(230 8% 16%);
+  --bwt-elevated-solid-hover: hsl(230 8% 28%);
+  --bwt-elevated-alt-solid: var(--bwt-elevated-solid);
+  --bwt-elevated-alt-solid-hover: var(--bwt-elevated-solid-hover);
+
+  --bwt-fill-1: rgb(131 131 145 / 15%);
+  --bwt-fill-2: rgb(131 131 145 / 30%);
+  --bwt-fill-3: rgb(131 131 145 / 45%);
+  --bwt-fill-4: rgb(131 131 145 / 60%);
+  --bwt-fill-alt: var(--bwt-fill-1);
+
+  --bwt-option-hover-fill: var(--bwt-fill-2);
+  --bwt-option-hover-shadow: 0 0 0 transparent;
+  --bwt-option-selected-fill: var(--bwt-fill-1);
+  --bwt-option-selected-shadow: 0 0 0 transparent;
+
+  --bwt-border-color: rgb(131 131 145 / 26%);
+}
+
+:root.dark.bewlytube-design.forceDark,
+:host(#bewlytube.dark.bewlytube-design.forceDark) {
+  --bwt-filter-force-dark: invert(0.98) hue-rotate(180deg) brightness(1.1);
+}
+
+// 「关闭全部光晕」：三个辉光令牌置为透明阴影
+:host(#bewlytube.disable-glow),
+:root.disable-glow {
+  --bwt-glow-near: 0 0 0 0 transparent;
+  --bwt-glow-far: 0 0 0 0 transparent;
+  --bwt-glow-active: 0 0 0 0 transparent;
+}
+
+// 「减弱毛玻璃效果」（第四百八十三轮，仓库所有者在六组对比里选的 F：底色 55%、模糊 4px）：
+// 默认的毛玻璃（68% 底色 + 20px 模糊）会把底下的字抹成一片，看不出是玻璃；减弱档让底下的内容
+// 以「看得出形状的模糊」透出来。只换数值，材质结构不变；放在 no-glass 之前，关闭全局毛玻璃时
+// 顶栏 / Dock / 设置面板仍由下面的 no-glass 换成实色（同优先级，后写的生效）。
+// --bwt-content-opacity 同时决定页面内容卡片（播放页简介等）的底色透明度，一并降低
+:host(#bewlytube.glass-reduced),
+:host(.glass-reduced),
+.glass-reduced,
+:root.glass-reduced {
+  --bwt-content-opacity: 0.55;
+  --bwt-filter-glass-1: blur(4px) saturate(180%);
+  --bwt-material-blur: blur(4px) saturate(180%);
+}
+
+// 关闭玻璃 = **真的没有玻璃**。
+//
+// 填充换实色、模糊去掉；边缘只留发丝描边。
+// ⚠️ 阴影类令牌要「关掉」时必须写**透明阴影**（`0 0 0 0 transparent`），不能写 `none`：
+// 它们被拼进 `box-shadow: var(--bwt-glass-edge), ...` 这种逗号列表里，
+// 而 CSS 规定 `none` 不能与其他阴影并列 —— 写 `none` 会让**整条 box-shadow 失效**（docs/02 §5.3 坑 ⑧）。
+:host(#bewlytube.no-glass),
+:host(.no-glass),
+.no-glass,
+:root.no-glass {
+  --bwt-material-fill: var(--bwt-elevated-solid);
+  --bwt-material-blur: none;
+  // 边缘光换成**发丝描边**：实色面板上不能没有边界。搜索框、Dock 的填充和它所在的
+  // 顶栏/面板是同一个实色，光靠填充差是分不出来的 —— 之前直接归零，结果"框看不见了"
+  // （用户第二十九轮反馈）。描边不是高光，不会读成玻璃。
+  --bwt-glass-edge: inset 0 0 0 1px var(--bwt-border-color);
+}
+
+:host(#bewlytube.disable-shadow),
+:root.disable-shadow {
+  --bwt-shadow-1: 0 0 0 transparent;
+  --bwt-shadow-2: 0 0 0 transparent;
+  --bwt-shadow-3: 0 0 0 transparent;
+  --bwt-shadow-4: 0 0 0 transparent;
+}
+
+// #region Corner style variants
+// Applied as a class on both <html> and the shadow host (same reason as the dark theme:
+// `:host()` rules must exist for the shadow tree to pick the override up).
+:root.corner-round,
+:host(#bewlytube.corner-round) {
+  --bwt-radius: 16px;
+  --bwt-control-radius: 999px;
+}
+
+:root.corner-square,
+:host(#bewlytube.corner-square) {
+  --bwt-radius: 4px;
+  --bwt-control-radius: 4px;
+}
+// #endregion

@@ -1,0 +1,202 @@
+// #region Unified navigation surfaces
+//
+// The dock, the settings rail, the home tabs, the layout switcher and the category chips
+// are all the same design element: a floating frosted bar of glowing icon/text buttons.
+// They are defined here, once, so the four of them cannot drift apart — the recurring
+// complaint was that the dock and the rail looked like two different products.
+//
+// `bwt-pill` carries the *material* (background, edge glow, hover, active);
+// each component keeps its own geometry (size, padding, flex direction).
+
+// 浮层面板（账号面板、下拉菜单这类"从页面上浮起来"的一层）。
+//
+// 和 `.bwt-nav` 共用同一套材质（填充 / 模糊 / 玻璃三层），差别只有两条：
+//   · **圆角用 `--bwt-radius`** —— 面板是矩形面板，不是"包着一排项的容器"。
+//     控件圆角在圆形模式下是 999px，套到几百像素宽的面板上会摊成一颗大椭圆（§5.3 坑 ⑨）；
+//   · 阴影用 `--bwt-shadow-3`（比导航容器浮得高一档）。
+//
+// ⚠️ **材质只写这一份**。组件里再出现 `--bwt-material-fill` + `--bwt-glass-edge`
+// + `--bwt-material-blur` 这一套，就是又漏了 §5.3 坑 ① ——
+// 那正是「改一处不会四处一起变」的来源（第九十七轮举报页的筛选菜单就漏过一次）。
+/* 弹出类内容**始终是毛玻璃**，不跟「全局毛玻璃效果」开关走（第三百三十三轮）：
+   开关只管顶栏 / Dock / 设置面板这些常驻表面；弹层若随开关变成实色或失去模糊，
+   要么和下拉面板 / 通知栏不一致，要么背后内容透上来难以辨认。 */
+.bwt-panel {
+  border-radius: var(--bwt-radius);
+  background: var(--bwt-elevated);
+  backdrop-filter: var(--bwt-filter-glass-1);
+  box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-3);
+}
+
+// 容器面。材质 = 毛玻璃（半透明填充 + 模糊 + 发丝描边）+ 外投影
+.bwt-nav {
+  display: flex;
+  padding: 8px;
+  /* 容器圆角 = **项圆角 + 内边距**（同心），且项圆角先按「项的半高」封顶。
+     全站只有这一条公式，容器不再各写各的数值 —— 之前 Dock 是"控件圆角 + 8"、
+     顶栏 tabs 又是"控件圆角 + 4"、设置侧栏干脆由脚本算，改一处另外两处不跟着动，
+     用户看到的「圆角不统一」就是这么来的。
+     圆形模式（控件圆角 999px）下：项是正圆（半径 = 半高），容器 = 半高 + 内边距，
+     短边方向正好是胶囊，不会退化成上一版那种 1007px 的巨型胶囊。 */
+  border-radius: calc(min(var(--bwt-control-radius), var(--bwt-nav-item-half, 20px)) + var(--bwt-nav-inset, 8px));
+  background: var(--bwt-material-fill);
+  /* 模糊只引用 `--bwt-material-blur`：「全局毛玻璃效果」开关改的就是它，全站共用同一个出口 */
+  backdrop-filter: var(--bwt-material-blur);
+  box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-2);
+}
+
+/* 图标项：参考蓝本的平涂灰底 + 轻投影，**不带描边、不带模糊**（第三百三十轮）。
+   它坐在毛玻璃容器（Dock / 设置侧栏）上，自己再加一圈发丝描边就成了一个个「玻璃气泡」——
+   那是液态玻璃时期的写法，已随液态玻璃一起废除。 */
+.bwt-pill {
+  border: none;
+  border-radius: var(--bwt-control-radius);
+  color: var(--bwt-text-2);
+  background: var(--bwt-control-fill);
+  box-shadow: var(--bwt-shadow-1);
+  cursor: pointer;
+  transition:
+    transform 300ms cubic-bezier(0.34, 2, 0.6, 1),
+    background 300ms ease,
+    color 300ms ease,
+    box-shadow 600ms ease;
+}
+
+// 悬停：抬起来一点 + 一圈外环（与参考蓝本 Dock 图标项一致）
+.bwt-pill:hover {
+  transform: scale(1.06);
+  background: var(--bwt-fill-2);
+  box-shadow:
+    0 0 0 2px var(--bwt-fill-2),
+    var(--bwt-shadow-2);
+}
+
+// 选中态：主题色实底 + 外发光（参考蓝本 Dock 选中项）。
+// 第三百三十一轮去掉了内发光（白色 inset 光晕，液态玻璃时期的「玻璃罩里的光源」）。
+.bwt-pill--active,
+.bwt-pill--active:hover {
+  color: var(--bwt-segmented-active-text);
+  background: var(--bwt-segmented-active-bg);
+  box-shadow: var(--bwt-glow-near), var(--bwt-glow-far);
+}
+
+.bwt-pill--active:active {
+  box-shadow: var(--bwt-glow-active);
+}
+
+// 暗色只需要换**内辉光**的 alpha —— 光晕本身在 `--bwt-glow-*` 令牌里已经按主题换过
+// （暗色下更实，否则 70% 透明主题色合成到近黑底会变成暗红、几乎不扩散）。
+.dark .bwt-pill--active,
+.dark .bwt-pill--active:hover {
+  box-shadow: var(--bwt-glow-near), var(--bwt-glow-far);
+}
+
+// 按压反馈**绝不能改几何**。
+//
+// 原来这里写的是 `transform: scale(0.94)`：按下的瞬间按钮在光标底下缩掉，
+// 抬起时命中的已经不是它了 —— 而 `click` 的规范是「派发到按下与抬起目标的最近公共祖先」，
+// 于是按钮自己的 `@click` 根本不跑。40px 的图标按钮上 0.94 是每边约 1.2px，
+// 再叠加 `:hover` 的 1.06，最外侧会有约 2.4px 的死区：
+// **按下去有动画（`:active` 确实生效了），但点多少下都没反应**（用户第二十七轮反馈）。
+//
+// 改成不改盒子的按压反馈：底色压深 + 一圈内阴影（读起来是"按进去了"）。
+// `:not(.bwt-pill--active)` 是为了不盖掉选中态自己那条 `--active:active` 的强光晕。
+.bwt-pill:not(.bwt-pill--active):active {
+  background: var(--bwt-fill-2);
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 16%),
+    var(--bwt-shadow-1);
+}
+
+// #region 页面外壳与列表行
+//
+// 这两个是**跨页面**的东西，必须只写一份 —— docs/02 §5.3 ① 那条教训
+// （"材质只在组件里各写一份 → 改一处不会四处一起变"）在布局上也一样成立。
+
+/* 页面外壳。
+   ⚠️ 第四十九轮新加的四个页面（喜欢的视频 / 稍后观看 / 下载内容 / 更多）
+   **漏了这两个属性**：它们只有自己的 `max-width: 720px`、没有 `margin: 0 auto`
+   也没有内边距，于是内容**紧贴着 Dock**、右边留一大片空白
+   （仓库所有者：「快和 dock 挤一起了！旁边那么多空位非要挤成这样吗？」）。
+   现在四个老页面和四个新页面共用这一份。 */
+.bwt-page {
+  width: 100%;
+  max-width: var(--bwt-page-max-width);
+  margin: 0 auto;
+  padding: 16px 24px 48px;
+}
+
+/* 列表行（订阅页那种：图标 + 两行字 + 右侧操作）。
+   同样只写一份 —— 新页面各写各的时候，内边距只有 11px、行间距 4px，
+   比订阅页（18/16px）紧一大截，看起来就是"挤"。
+   ⚠️ 按压反馈**不缩盒子**：按下的瞬间元素在光标底下缩掉的话，
+   `click` 会派发到祖先上去，按钮自己的 `@click` 根本不跑 ——
+   这是 `.bwt-pill:active` 那段注释记下来的老 bug（用户第二十七轮）。
+   所以按压 = 底色压深 + 内阴影。 */
+.bwt-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: none;
+  border-radius: var(--bwt-radius);
+  color: var(--bwt-text-1);
+  background: transparent;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 200ms ease;
+}
+
+.bwt-row:hover {
+  background: var(--bwt-fill-2);
+}
+
+.bwt-row:active {
+  background: var(--bwt-fill-3, var(--bwt-fill-2));
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 12%);
+}
+
+// #endregion
+
+// #region 统一的主操作按钮
+//
+// 和上面 `bwt-pill` 同一个道理：**一次定义，多处共用** ——
+// 各页面不要再各写一份，否则迟早又长歪。
+//
+// 起因（仓库所有者第七十六轮）：
+// 「没有网络的时候提示刷新的按钮好像和我们的其他按钮风格还不统一」。
+// 实测确实是：那个「重试」按钮在**六个页面里各写了一份**，而且分成了两派 ——
+//
+//   · 首页 / 搜索 / 订阅 / 播放列表：主题色实心（但缺 hover / 禁用态）
+//   · 喜欢的视频 / 资料库：`--bwt-fill-2` 灰底、`--bwt-radius-half` 小圆角、
+//     13px 字 —— 和全站其他按钮完全不是一路
+//
+// 以**提示类组件**（`ApiKeyPrompt` / `SignInPrompt`）那套为准：
+// 高 38px、主题色底、白字、14px、hover 降透明度 ——
+// 它们是全站主操作按钮的事实标准，本来就有 hover 与过渡。
+//
+// 只统一样式，不动按钮出现在哪儿、点了做什么。
+
+.bwt-btn {
+  height: 38px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--bwt-radius);
+  background: var(--bwt-theme-color);
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+
+.bwt-btn:hover {
+  opacity: 0.9;
+}
+
+.bwt-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+// #endregion

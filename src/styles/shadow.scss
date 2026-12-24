@@ -1,0 +1,105 @@
+// 影子根（#bewlytube / .bewlytube-wrapper）专用基础样式，仅打入 style.css，不注入 YouTube 宿主页面。
+
+.bewlytube-wrapper * {
+  outline-color: var(--bwt-theme-color-80);
+  font-feature-settings: "tnum";
+  /* override the original `line-break: anywhere`, it breaks 2 * em dash connection */
+  line-break: auto !important;
+  /* override the original `word-break: break-word` */
+  word-break: break-word !important;
+  /*
+   * Don't send me <https://usabilitypost.com/2012/11/05/stop-fixing-font-smoothing>.
+   * Subpixel AA looks dirty. Disable subpixel aa is a fix.
+   */
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-autospace: normal !important;
+  text-rendering: optimizeLegibility !important;
+}
+
+.bewlytube-wrapper *::selection {
+  background: color-mix(in oklab, var(--bwt-theme-color-60), var(--bwt-bg, white) 20%) !important;
+  color: revert !important;
+}
+
+.bewlytube-wrapper.dark {
+  input,
+  textarea {
+    color-scheme: dark;
+  }
+}
+
+.bewlytube-wrapper ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.bewlytube-wrapper ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bewlytube-wrapper ::-webkit-scrollbar-thumb {
+  background-color: rgba(120, 120, 140, 0.44);
+  border-radius: 20px;
+}
+
+.bewlytube-wrapper ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.bewlytube-wrapper {
+  line-height: 1.4;
+
+  .keep-two-lines {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  code {
+    display: inline-block;
+    background-color: var(--bwt-fill-1);
+    padding: 0 0.5em;
+    margin: 0.14em 0.2em;
+    border-radius: 4px;
+    font-weight: 600;
+    line-height: 1.24;
+  }
+
+  kbd {
+    display: inline-block;
+    background-color: var(--bwt-fill-1);
+    padding: 0 0.5em;
+    margin: 0.14em 0.2em;
+    border-radius: 4px;
+    box-shadow:
+      0 0 0 1px var(--bwt-border-color),
+      0 1.4px 0 0 var(--bwt-fill-2);
+    line-height: 1.24;
+    cursor: pointer;
+    transition: 0.3s;
+
+    &:hover {
+      background-color: var(--bwt-fill-2);
+    }
+
+    &:active {
+      background-color: var(--bwt-fill-3);
+      translate: 0 1.4px;
+      box-shadow:
+        0 0 0 1px var(--bwt-border-color),
+        0 -1.4px 0 0 var(--bwt-fill-2);
+    }
+  }
+
+  a.link {
+    color: var(--bwt-theme-color);
+
+    &:hover {
+      color: var(--bwt-theme-color-80);
+    }
+  }
+}

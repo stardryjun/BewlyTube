@@ -1,0 +1,225 @@
+html.bewlytube-shell:not(.bewlytube-original) * {
+  font-feature-settings: "tnum";
+  /* override the original `line-break: anywhere`, it breaks 2 * em dash connection */
+  line-break: auto !important;
+  /* override the original `word-break: break-all` */
+  word-break: break-word !important;
+  /*
+   * Don't send me <https://usabilitypost.com/2012/11/05/stop-fixing-font-smoothing>.
+   * Subpixel AA looks dirty. Disable subpixel aa is a fix.
+   */
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-autospace: normal !important;
+  text-rendering: optimizeLegibility !important;
+}
+
+// 根层级下发穿透变量：从源头消杀 Polymer 与 YouTube Tab 内部 Shadow DOM 的指示条与滑块
+// ⚠️ 必须严格限定在 Bewly 接管模式且非原版模式下，绝不泄露到原生 YouTube
+// ⚠️ 核心防叠蛊铁律：全局根层级绝对禁止注入 999px 的 --yt-spec-border-radius！
+// 否则全站所有通用下拉弹窗、更多菜单与卡片均会退化为胶囊药丸并形成多层嵌套恶性叠蛊！
+html.bewlytube-shell:not(.bewlytube-original),
+html.bewlytube-shell:not(.bewlytube-original) :is(ytd-app, tp-yt-paper-tabs, yt-tab-group-shape) {
+  --paper-tabs-selection-bar-color: transparent !important;
+  --paper-tabs-selection-bar-height: 0px !important;
+  --paper-tabs-selection-bar: none !important;
+  --paper-tab-ink: transparent !important;
+  --yt-tab-indicator-color: transparent !important;
+  --yt-tab-indicator-height: 0px !important;
+  --yt-tab-shape-wiz-tab-bar-color: transparent !important;
+  --yt-tab-shape-wiz-tab-bar-height: 0px !important;
+  --yt-tab-shape-wiz-tab-bar-background: transparent !important;
+  --yt-tab-group-shape-wiz-slider-height: 0px !important;
+  --yt-tab-group-shape-wiz-slider-color: transparent !important;
+  --yt-spec-border-radius: var(--bwt-radius, 12px) !important;
+}
+
+// 仅针对胶囊（Filter Chips）与选项卡（Tabs）内部消杀原生残留的波纹与描边，绝对不误伤全局按钮与三点更多菜单
+html.bewlytube-shell:not(.bewlytube-original) {
+  :is(
+    chip-shape,
+    chip-view-model,
+    yt-chip-cloud-chip-renderer,
+    yt-filter-chip-renderer,
+    .ytChipShapeHost,
+    ytd-feed-filter-chip-bar-renderer,
+    yt-related-chip-cloud-renderer,
+    tp-yt-paper-tab,
+    yt-tab-shape
+  ) {
+    yt-touch-feedback-shape,
+    .yt-touch-feedback-shape,
+    [class*="touch-feedback"],
+    .yt-spec-touch-feedback-shape,
+    .yt-spec-touch-feedback-shape__stroke,
+    .yt-spec-touch-feedback-shape__fill,
+    yt-interaction,
+    .yt-interaction,
+    [class*="interaction"],
+    paper-ripple,
+    tp-yt-paper-ripple,
+    [class*="ripple"],
+    .stroke,
+    .fill,
+    [class*="stroke"],
+    .ytChipShapeOverlay,
+    .ytChipShapeFocusRing,
+    [class*="FocusRing"],
+    [class*="focus-ring"] {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      border: none !important;
+      transform: scale(0) !important;
+    }
+  }
+
+  // 严禁胶囊内部所有子容器产生任何硬圆角与阴影杂质
+  button.yt-chip-shape-wiz *,
+  chip-shape button *,
+  chip-view-model button *,
+  .ytChipShapeChip,
+  .ytChipShapeChip * {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
+html.bewlytube-shell:not(.bewlytube-original).dark {
+  input,
+  textarea {
+    color-scheme: dark;
+  }
+}
+
+html.bewlytube-shell:not(.bewlytube-original) ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html.bewlytube-shell:not(.bewlytube-original) ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html.bewlytube-design > ::-webkit-scrollbar-track {
+  background: var(--bwt-bg);
+}
+
+html.bewlytube-shell:not(.bewlytube-original) ::-webkit-scrollbar-thumb {
+  background-color: rgba(120, 120, 140, 0.44);
+  border-radius: 20px;
+}
+
+html.bewlytube-shell:not(.bewlytube-original) ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+// Hide YouTube's own UI while BewlyTube is mounted.
+// This is CSS-driven on purpose: the class is set at `document_start`, so the native
+// UI never gets a chance to paint — hiding it from JS instead causes a visible flash.
+//
+// 整个 app 外壳都要藏（不只是信息流）：否则顶栏和迷你会从我们的界面底下透出来。
+//
+// 这里必须用 `display: none`，**不能**用 `visibility: hidden`。
+// 原因是 YouTube 的侧栏是个 `tp-yt-app-drawer`，它自己会显式设 `visibility: visible`，
+// 而 `visibility` 是可继承、可被后代覆盖的 —— 于是 `ytd-app` 明明算出来是 hidden，
+// 侧栏却照样画出来，和 BewlyTube 叠在一起（实测可见性链：
+// `div#content = hidden` 但 `tp-yt-app-drawer#guide = visible`）。
+// `display: none` 直接把它移出渲染树，后代没有覆盖的余地。
+html.bewlytube-design ytd-app {
+  display: none !important;
+}
+
+// ── 外壳接管（`.bewlytube-shell`）—— **播放页专用**（第一百零五轮取回）────────
+//
+// 和上面「整页接管」的区别：**只藏 YouTube 的"壳"（顶栏 + 左侧栏），内容留着**。
+//
+// ⚠️ **为什么播放页不能用整页接管**：播放器是 YouTube 的、**必须留在原地**
+// （走 InnerTube 的 `player` 接口要签名 / 解密，是另一个深坑 —— `docs/10 §9.46 ②`），
+// 而它**住在 `ytd-app` 里面** —— 藏掉 `ytd-app` 就等于藏掉播放器。
+// 所以这一页只能"壳我们画、内容留它"。完整方案见 `docs/10 §9.67`。
+//
+// ⚠️ **这套规则第九十七轮删过一次**（当时唯一的使用者举报记录页改成了整页接管）。
+// 现在为播放页取回来 —— **这不是翻案**：两种页面对结构的要求本来就相反 ——
+// 举报页**能**全画（内容读得到也画得出），播放页**不能**（播放器搬不走）。
+//
+// ⚠️ **配套的一条**：这套结构下应用根是**透明的**，所以
+// **不要在播放页上播那个圆形裁剪动画** —— `clip-path` 裁的是应用根，
+// 透明的根裁不出任何东西（`§9.59 ③` 那个根因）。而且播放页的切换本来也是
+// "内容不变、只有壳换人画"，正是 `§9.60` 判定的**不该用遮罩**的场景。
+// 见 `index.ts` 里 `playShellSwitch` 的调用条件。
+html.bewlytube-shell {
+  // 顶栏和左侧栏都归我们画，消杀原生残留的顶栏容器与毛玻璃横条
+  #masthead-container,
+  #frosted-glass,
+  ytd-masthead,
+  ytd-mini-guide-renderer,
+  tp-yt-app-drawer#guide,
+  #guide-button,
+  ytd-app > #guide {
+    display: none !important;
+  }
+
+  // YouTube 的内容区靠 `--ytd-masthead-height` 定位。把它顶成我们顶栏的高度，
+  // 内容就自动落在我们顶栏下面 —— 比给 `ytd-app` 加 padding 稳（后者会被
+  // YouTube 自己的 `#content` 绝对定位吃掉）。
+  ytd-app {
+    --ytd-masthead-height: var(--bwt-top-bar-height) !important;
+    --ytd-rich-grid-chips-bar-top: var(--bwt-top-bar-height) !important;
+  }
+
+  &.bwt-top-bar-hidden,
+  &.bwt-top-bar-hidden ytd-app {
+    --ytd-masthead-height: 0px !important;
+    --ytd-toolbar-height: 0px !important;
+  }
+
+  // 顶栏自动隐藏（第 576 轮）：上面那条（第 145 轮）把 --ytd-masthead-height 归零，原生 ytd-page-manager 的上外边距
+  // 跟着从 64px 变成 0，顶栏每次隐藏 / 出现整页内容都上下跳 64px（实测播放页播放器文档坐标 76 ↔ 12）。
+  // 隐藏时把它固定在顶栏高度，内容不再跳；全屏（Shorts 全屏是整个 <html>）仍按上面 :fullscreen 那段归零
+  &.bwt-top-bar-hidden:not(:fullscreen) ytd-page-manager {
+    margin-top: var(--bwt-top-bar-height) !important;
+  }
+
+  // 贴在顶栏下方的吸顶 / 固定元素用这个偏移量：顶栏显示时为顶栏高，隐藏时为 0，
+  // 元素随顶栏一起上移 / 回落（各处配同顶栏的 300ms ease 过渡，见 TopBar.vue .top-bar）
+  --bwt-top-bar-offset: var(--bwt-top-bar-height);
+
+  &.bwt-top-bar-hidden {
+    --bwt-top-bar-offset: 0px;
+  }
+
+  // Shorts 全屏（第四百七十六轮，仓库所有者：「shorts 全屏以后我们的顶栏还在」）：
+  // 播放页全屏的是播放器元素，外壳 #bewlytube（挂在 <html> 下）不在全屏层里，自然看不见；
+  // Shorts 全屏的却是整个 <html>（拦截 requestFullscreen 实测调用者为 HTML），外壳跟着留在画面里。
+  // 全屏期间藏掉外壳，内容区不再给顶栏留高度、不再给 Dock 让位（让位量由 Dock.vue 写在根元素行内样式上，这里用 !important 压过）
+  &:fullscreen {
+    --bwt-shell-inset-left: 0px !important;
+    --bwt-shell-inset-right: 0px !important;
+    --bwt-shell-inset-bottom: 0px !important;
+
+    > #bewlytube {
+      display: none !important;
+    }
+
+    ytd-app {
+      --ytd-masthead-height: 0px !important;
+      --ytd-toolbar-height: 0px !important;
+    }
+  }
+}
+
+// 弹窗与设置界面打开时锁定页面背景滚动，杜绝背景疯狂抽搐
+// ⚠️ 交还原生时不锁（第四百五十一轮）：在设置里打开「使用 YouTube 原生首页」时设置弹窗仍算打开，
+// 类还挂着，原生页面会滚不动
+html.bwt-modal-open:not(.bewlytube-original),
+html.bwt-modal-open:not(.bewlytube-original) body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+// ── 引入细分的原生页面样式适配模块 ──
+@import "./adaptedStyles/index.scss";

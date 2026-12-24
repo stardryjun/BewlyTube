@@ -1,0 +1,10 @@
+// ── 首页专用原生覆盖样式 (homePage.scss) ──
+
+// 把 YouTube 给导航栏留的那 72px 收掉。
+// 首页原生 #page-manager 默认带 margin-left: 72px（给 mini-guide 留空），
+// 摘掉它后原生视频网格才能真正左右对称居中。
+html.bewlytube-shell:not(.bewlytube-original) {
+  #page-manager {
+    margin-left: 0 !important;
+  }
+}

@@ -1,0 +1,4 @@
+// 宿主页面（www.youtube.com）适配样式入口：由 vite.config.content.ts 独立编译为 adapted.css，
+// 经 manifest.ts 注入宿主文档，不包含影子根 Vue 组件样式与 UnoCSS 工具类。
+@import "./variables.scss";
+@import "./main.scss";

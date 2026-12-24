@@ -1,0 +1,206 @@
+// ── 原生 YouTube 样式适配与覆盖子系统入口 (adaptedStyles/index.scss) ──
+
+// 特异度占位（第五百四十七轮，docs/15 P0-1）：ytd-browse 上的 :has() 改成 browseHeaderMarks.ts 打的属性后，
+// 原 :has() 参数里的 #id / 标签带来的特异度会消失，同一属性上互相覆盖的 !important 规则可能换赢家。
+// 把下面这类「永远匹配不到」的选择器放进 :is() 作为额外参数（:is() 取参数中最高特异度），让改写前后特异度一致：
+// 页面上没有 id 为 bwt-specificity-pad 的元素，所以不会多匹配任何节点。
+$bwt-spec-pad-1-0-1: "ytd-browse#bwt-specificity-pad"; // 特异度 (1,0,1)
+$bwt-spec-pad-1-0-2: "ytd-browse#bwt-specificity-pad > ytd-browse"; // 特异度 (1,0,2)
+
+// 货架左右翻页圆钮（36px 轻质玻璃圆钮，供横向卡片货架、个人中心货架、频道横向货架、Shorts 横排货架复用；第 576 轮由 channelPage.scss 移来）
+@mixin bwt-shelf-arrow-button {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  // 轻质玻璃小圆钮（第三百六十轮）：底色与 Tab 胶囊同为 --bwt-control-fill，保留标准模糊与发丝描边、轻投影
+  background: var(--bwt-control-fill) !important;
+  backdrop-filter: var(--bwt-filter-glass-1) !important;
+  -webkit-backdrop-filter: var(--bwt-filter-glass-1) !important;
+  border: none !important;
+  box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-1) !important;
+  color: var(--bwt-text-1) !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition:
+    transform 200ms ease,
+    background 200ms ease,
+    box-shadow 200ms ease !important;
+
+  &:hover {
+    transform: none !important;
+    background: var(--bwt-fill-2) !important;
+  }
+}
+
+// 原生按钮统一规格（第五百八十四轮把 nativeControls.scss 第 2 节、docs/02 §6 第 38 条的规格抽成 mixin，供弹窗底部按钮、
+// 「你」页页头按钮复用）：次要按钮平涂 --bwt-control-fill + 轻投影，悬停 --bwt-fill-2 + 2px 外环 + 放大 1.06，按下 0.94；
+// 主要按钮主题色实底 + 主题色近光晕（同广告行动按钮、分段控件选中态）。尺寸与字号由调用处决定
+@mixin bwt-native-button-base {
+  border: none !important;
+  border-radius: var(--bwt-control-radius) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition:
+    transform 300ms var(--bwt-native-motion-ease, cubic-bezier(0.34, 2, 0.6, 1)),
+    background-color 300ms ease,
+    box-shadow 600ms ease !important;
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  [class*="contribYtLightShape"] {
+    display: none !important;
+  }
+}
+
+@mixin bwt-native-button-secondary {
+  @include bwt-native-button-base;
+  background-color: var(--bwt-control-fill) !important;
+  color: var(--bwt-text-1) !important;
+  box-shadow: var(--bwt-shadow-1) !important;
+
+  &:hover {
+    background-color: var(--bwt-fill-2) !important;
+    box-shadow:
+      0 0 0 2px var(--bwt-fill-2),
+      var(--bwt-shadow-2) !important;
+    transform: scale(1.06);
+  }
+}
+
+@mixin bwt-native-button-primary {
+  @include bwt-native-button-base;
+  background-color: var(--bwt-theme-color) !important;
+  color: var(--bwt-segmented-active-text) !important;
+  box-shadow: var(--bwt-glow-near) !important;
+
+  &:hover {
+    box-shadow: var(--bwt-glow-near), var(--bwt-glow-far) !important;
+    transform: scale(1.06);
+  }
+}
+
+// 不可点（如标题为空时的「创建」）：平涂浅灰、弱化文字、无投影与动效
+@mixin bwt-native-button-disabled {
+  background-color: var(--bwt-fill-1) !important;
+  color: var(--bwt-text-3) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: default !important;
+}
+
+// Shorts 货架单行横排（第 574 轮历史页、第 575 轮播放页右栏）。在 ytd-reel-shelf-renderer 上 @include。
+// 原生结构是 #contents > yt-horizontal-list-renderer > #scroll-outer-container > #scroll-container > #items > 卡片；
+// common.scss 按旧结构（卡片直接在 #contents 下）把 #contents 设为 flex，列表收缩成一张卡宽，卡片竖着叠成一列。
+// 这里让列表撑满货架宽，#items 单行横排、一屏 $columns 张，多出的横向滚动、隐藏滚动条；
+// #scroll-container 四周留 12px 给卡片悬停外扩，负外边距抵消。
+// 左右箭头（第 576 轮）：外观同频道货架（bwt-shelf-arrow-button），竖直对准封面中心（shelfArrowSync.ts 写的
+// --bwt-shelf-arrow-top）、离列表左右缘 $arrow-inset（负值伸到列表外）；翻到头的一侧按 at-start / at-end 隐藏，
+// 点击按整屏翻页同样由 shelfArrowSync.ts 处理
+@mixin bwt-reel-shelf-row($columns, $arrow-inset) {
+  #contents.ytd-reel-shelf-renderer {
+    display: block !important;
+  }
+
+  yt-horizontal-list-renderer {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    container-type: inline-size;
+
+    #left-arrow,
+    #right-arrow {
+      position: absolute !important;
+      top: var(--bwt-shelf-arrow-top, 50%) !important;
+      transform: translateY(-50%) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 36px !important;
+      height: 36px !important;
+      margin: 0 !important;
+      z-index: 2 !important;
+    }
+
+    #left-arrow {
+      left: $arrow-inset !important;
+      right: auto !important;
+    }
+
+    #right-arrow {
+      right: $arrow-inset !important;
+      left: auto !important;
+    }
+
+    .arrow.yt-horizontal-list-renderer {
+      position: relative !important;
+      inset: auto !important;
+      transform: none !important;
+      margin: 0 !important;
+    }
+
+    #left-arrow button,
+    #right-arrow button {
+      @include bwt-shelf-arrow-button;
+    }
+
+    &[at-start] #left-arrow,
+    &[at-end] #right-arrow,
+    #left-arrow[hidden],
+    #right-arrow[hidden] {
+      display: none !important;
+    }
+  }
+
+  #scroll-outer-container {
+    width: 100% !important;
+  }
+
+  #scroll-container {
+    width: calc(100% + 24px) !important;
+    margin: -12px !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none;
+  }
+
+  #items.yt-horizontal-list-renderer {
+    display: flex !important;
+    gap: 16px !important;
+    width: max-content !important;
+
+    > * {
+      flex: 0 0 calc((100cqw - #{($columns - 1) * 16px}) / #{$columns}) !important;
+      width: calc((100cqw - #{($columns - 1) * 16px}) / #{$columns}) !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      margin: 0 !important;
+    }
+
+    // 里层卡片原生定宽 210px（可能比外层宽），封面互相压住；跟随外层列宽
+    .shortsLockupViewModelHost {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+  }
+}
+
+@import "./filterChips.scss";
+@import "./homePage.scss";
+@import "./watchPage.scss";
+@import "./channelPage.scss";
+@import "./playlistPage.scss";
+@import "./historyPage.scss";
+@import "./common.scss";
+@import "./pageBackdrop.scss";
+@import "./nativeIcons.scss";
+@import "./nativeControls.scss";

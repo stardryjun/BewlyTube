@@ -1,0 +1,822 @@
+// ── 原生按钮与图标接入外壳风格 (nativeControls.scss) ──
+// 第四百一十九轮（第 415～418 轮在 ego lite 原型页确认过效果后正式实现，docs/02 §6 第 38 条）：
+// 1. 去掉 YouTube 按钮上的原生光效：跟随鼠标的白色光斑 / 洗光、边缘高光（与 §6 第 33 条禁止的白色高光同类）、
+//    悬停遮罩、按下光圈、菜单项水波纹。提示气泡保留。
+// 2. 播放页信息区与评论区的原生按钮：圆角跟随圆角风格设置，Tonal 按钮为平涂灰底（--bwt-control-fill）+ 轻投影，
+//    悬停放大并出外环（同 nav.scss 的 .bwt-pill）；赞 / 踩分段按钮的底色放在外层，两半透明，中间不再有接缝。
+//    （第四百二十一轮误把这里改成了毛玻璃，仓库所有者要的是播放器控制栏，第四百二十二轮改回，毛玻璃见第 6 节。）
+// 3. 图标几何替换在 nativeIcons.scss（由 scripts/gen-native-icons.ts 生成），悬停动效的关键帧在这里。
+// 4. 视频「赞」是 Lottie：拇指图层藏掉、换成遮罩画的 mingcute 拇指，原生烟花图层保留（第四百二十轮，仓库所有者要原版烟花）。
+//    点赞那一下拇指弹大由 contentScripts/nativeIconParts.ts 加类触发。
+// 5. 订阅按钮的宽度展开动画保持原生（第四百二十轮，仓库所有者：喜欢 YouTube 的展开动画），只去掉放大。
+//    约 3 秒后 YouTube 会删掉「已订阅」文字节点、只留铃铛和箭头（按钮加 IconLeadingTrailingNoText），这是它的设计，不改。
+// 6. 播放器控制栏（YouTube 新版播放器 .ytp-delhi-modern）的胶囊改为毛玻璃（第四百二十二轮）：原生为 30% 黑、
+//    无模糊（原生写的是 backdrop-filter: var(--yt-frosted-glass-backdrop-filter-override, blur(16px))，
+//    但 YouTube 自己把该变量设成了 none）。与播放器设置菜单（common.scss .ytp-popup）同一材质：
+//    --bwt-player-popup-fill（播放器文字恒白，两套主题都取深色档）+ --bwt-filter-glass-1 + 发丝描边。圆角保持原生。
+html.bewlytube-shell:not(.bewlytube-original) {
+  --bwt-native-motion-duration: 600ms;
+  --bwt-native-motion-ease: cubic-bezier(0.34, 2, 0.6, 1);
+
+  // ── 1. 原生光效 ──
+  yt-light-shape,
+  yt-light-touch-feedback-shape,
+  .ytSpecButtonShapeNextHost yt-touch-feedback-shape,
+  yt-list-item-view-model yt-touch-feedback-shape {
+    display: none !important;
+  }
+
+  // ── 2. 按钮外形（播放页信息区、评论区） ──
+  :is(ytd-watch-metadata, ytd-comments) {
+    .ytSpecButtonShapeNextHost {
+      border-radius: var(--bwt-control-radius) !important;
+      transition:
+        transform 300ms var(--bwt-native-motion-ease),
+        background-color 300ms ease,
+        box-shadow 600ms ease !important;
+
+      &:active {
+        transform: scale(0.94);
+      }
+    }
+
+    .ytSpecButtonShapeNextTonal:not(.ytSpecButtonShapeNextSegmentedStart, .ytSpecButtonShapeNextSegmentedEnd) {
+      background-color: var(--bwt-control-fill) !important;
+      backdrop-filter: none !important;
+      box-shadow: var(--bwt-shadow-1) !important;
+
+      &:hover {
+        background-color: var(--bwt-fill-2) !important;
+        box-shadow:
+          0 0 0 2px var(--bwt-fill-2),
+          var(--bwt-shadow-2) !important;
+        transform: scale(1.06);
+      }
+    }
+
+    // 赞 / 踩：一整块底，两半透明；悬停时只给那一半上色，圆角只取外侧
+    .ytSegmentedLikeDislikeButtonViewModelSegmentedButtonsWrapper {
+      border-radius: var(--bwt-control-radius);
+      background-color: var(--bwt-control-fill);
+      box-shadow: var(--bwt-shadow-1);
+    }
+
+    .ytSpecButtonShapeNextSegmentedStart,
+    .ytSpecButtonShapeNextSegmentedEnd {
+      background-color: transparent !important;
+      backdrop-filter: none !important;
+
+      &:hover {
+        background-color: var(--bwt-fill-2) !important;
+      }
+    }
+
+    .ytSpecButtonShapeNextSegmentedStart {
+      border-radius: var(--bwt-control-radius) 0 0 var(--bwt-control-radius) !important;
+    }
+
+    .ytSpecButtonShapeNextSegmentedEnd {
+      border-radius: 0 var(--bwt-control-radius) var(--bwt-control-radius) 0 !important;
+    }
+
+    // 订阅 / 铃铛：不放大（庆祝动画期间放大会露出外环），宽度展开动画保持原生，见文件头第 5 条
+    ytd-subscribe-button-renderer .ytSpecButtonShapeNextHost:is(:hover, :active) {
+      transform: none;
+    }
+  }
+
+  // ── 2b. Shorts 页按钮外形（第四百六十八轮） ──
+  // 右侧操作栏（赞 / 评论 / 保存 / 分享 / 混剪）、右侧上一个 / 下一个、左下地点标签：与播放页 Tonal 按钮同一规格
+  // （平涂灰 --bwt-control-fill + 轻投影，悬停放大出外环）。视频上方的浮层按钮（Overlay 款，压在画面上）不改。
+  ytd-shorts {
+    reel-action-bar-view-model .ytSpecButtonShapeNextTonal,
+    :is(#navigation-button-up, #navigation-button-down) .ytSpecButtonShapeNextTonal {
+      background-color: var(--bwt-control-fill) !important;
+      backdrop-filter: none !important;
+      box-shadow: var(--bwt-shadow-1) !important;
+      transition:
+        transform 300ms var(--bwt-native-motion-ease),
+        background-color 300ms ease,
+        box-shadow 600ms ease !important;
+
+      &:hover {
+        background-color: var(--bwt-fill-2) !important;
+        box-shadow:
+          0 0 0 2px var(--bwt-fill-2),
+          var(--bwt-shadow-2) !important;
+        transform: scale(1.06);
+      }
+
+      &:active {
+        transform: scale(0.94);
+      }
+    }
+
+    // 地点标签（第四百七十一轮改为毛玻璃，仓库所有者：「这个不是毛玻璃吧？」）：
+    // 胶囊圆角跟随圆角风格设置；在页面底上时与下拉框触发器同一规格（--bwt-elevated + 标准模糊 + 发丝描边 + shadow-1）；
+    // 打开评论等面板后（ytd-shorts[is-watch-while-mode]）简介区叠到视频画面上，改用播放器浮层的深色玻璃，与上方浮层控件一致
+    .ytShortsSuggestedActionViewModelStaticHostContainer {
+      border-radius: var(--bwt-control-radius) !important;
+      background: var(--bwt-elevated) !important;
+      backdrop-filter: var(--bwt-filter-glass-1) !important;
+      box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-1) !important;
+      transition: background-color 200ms ease !important;
+
+      &:hover {
+        background: var(--bwt-elevated-hover) !important;
+      }
+    }
+
+    // 第四百七十四轮：与画面上的浮层控件同用更通透的 --bwt-player-overlay-fill
+    &[is-watch-while-mode] .ytShortsSuggestedActionViewModelStaticHostContainer {
+      background: var(--bwt-player-overlay-fill) !important;
+    }
+
+    // 视频画面上的简介区（频道、标题、地点标签、底部音乐 / 关联视频小胶囊）：原生在外层容器上写
+    // filter: drop-shadow(0 1px 4px 30% 黑) 给白字加阴影。filter 会成为里面毛玻璃的采样边界，
+    // 地点标签与小胶囊的模糊只采到容器内部、画面没被糊（第四百七十二轮审计查出）。去掉 filter，阴影改用 text-shadow
+    .ytReelPlayerOverlayViewModelMetadataContainer {
+      filter: none !important;
+      text-shadow: var(--bwt-overlay-text-shadow) !important;
+    }
+
+    // 视频画面上的浮层控件（第四百六十九轮）：只选自带底色的三块（播放 / 暂停圆钮、音量胶囊、右侧按钮组），
+    // 它们里面的按钮保持透明，避免玻璃套玻璃。音量胶囊悬停时原生会向右展开出滑块，玻璃跟着容器一起变宽。
+    // 第四百七十四轮：底色由播放器弹层的 --bwt-player-popup-fill（68%）改为更通透的 --bwt-player-overlay-fill：
+    // 仓库所有者「除了第一条视频，视频内的按钮不太像毛玻璃」——第一条画面上方偏暗，深底与画面融在一起；
+    // 画面一亮，68% 的深底就成了平的灰圆片，透不出背后糊开的画面。
+    ytd-shorts-player-controls {
+      .ytdShortsPlayerControlsPlayPauseButtonShape button,
+      .ytdVolumeControlsVolumeControlsContainer,
+      .ytdShortsPlayerControlsRightControls {
+        background: var(--bwt-player-overlay-fill) !important;
+        backdrop-filter: var(--bwt-filter-glass-1) !important;
+        box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-1) !important;
+      }
+
+      .ytdVolumeControlsBackgroundScrim,
+      .ytdShortsPlayerControlsRightControls button {
+        background: transparent !important;
+        backdrop-filter: none !important;
+      }
+
+      // 悬停 / 按下：原生在按钮外层的 ::after 铺一层 10% 白，叠在深色玻璃上是一块灰圆（仓库所有者：「选中的时候的灰色也不太好看」）。
+      // 去掉这层，改为图标放大（同站内按钮的弹性缓动）；单独成块的播放 / 暂停圆钮整体放大，与操作栏按钮一致
+      // 音量胶囊的灰层在 .ytdVolumeControlsBackgroundScrim::after 上（第四百七十五轮补）
+      :is(
+        [class*="ButtonShape"],
+        [class*="ButtonContainer"],
+        [class*="MenuButton"],
+        .ytdVolumeControlsBackgroundScrim
+      )::after {
+        display: none !important;
+      }
+
+      button .ytSpecButtonShapeNextIcon,
+      button.ytmClosedCaptioningButtonButton .ytIconWrapperHost,
+      .ytdVolumeControlsMuteIconButton .ytIconWrapperHost {
+        transition: transform 300ms var(--bwt-native-motion-ease) !important;
+      }
+
+      button:hover .ytSpecButtonShapeNextIcon,
+      button.ytmClosedCaptioningButtonButton:hover .ytIconWrapperHost,
+      .ytdVolumeControlsMuteIconButton:hover .ytIconWrapperHost {
+        transform: scale(1.16);
+      }
+
+      button:active .ytSpecButtonShapeNextIcon,
+      button.ytmClosedCaptioningButtonButton:active .ytIconWrapperHost,
+      .ytdVolumeControlsMuteIconButton:active .ytIconWrapperHost {
+        transform: scale(0.9);
+      }
+
+      .ytdShortsPlayerControlsPlayPauseButtonShape button {
+        transition: transform 300ms var(--bwt-native-motion-ease) !important;
+
+        &:hover {
+          transform: scale(1.06);
+        }
+
+        &:active {
+          transform: scale(0.94);
+        }
+      }
+    }
+
+    // 操作栏图标的悬停动效会放大 / 偏转出 24×24 画布（评论气泡），内联 svg 默认裁掉画布外的部分（第四百七十轮）
+    reel-action-bar-view-model :is(svg, .yt-icon-shape, .ytIconWrapperHost, yt-icon) {
+      overflow: visible !important;
+    }
+
+    // 混剪：两支箭头分部件（nativeIconParts.ts 追加），以图标中心（画布 12,12）为变形原点缩放，两支一起向中心收、向外分
+    :is(.bwt-native-remix-top, .bwt-native-remix-bottom) {
+      transform-box: view-box;
+      transform-origin: 12px 12px;
+    }
+
+    button:hover {
+      .bwt-native-remix-top {
+        animation: bwt-native-remix-apart-top 600ms var(--bwt-native-motion-ease);
+      }
+
+      .bwt-native-remix-bottom {
+        animation: bwt-native-remix-apart-bottom 600ms var(--bwt-native-motion-ease);
+      }
+    }
+  }
+
+  // ── 3. 视频「赞」：Lottie 只留烟花，拇指用遮罩画 mingcute ──
+  // Lottie 的图层里，烟花（粉红色粒子）是带 clip-path 的几层，拇指是不带 clip-path 的几层（第四百二十轮逐层核对）。
+  // 只藏后者：烟花照原版播放，平时这些图层本来就不显示。
+  like-button-view-model yt-animated-icon[animated-icon-type="LIKE"] {
+    position: relative;
+    display: block;
+    transform-origin: 30% 85%;
+
+    lottie-component svg > g > g:not([clip-path]) {
+      display: none !important;
+    }
+
+    // 烟花图层平时也隐藏，只在确认是用户点赞的 1.2 秒内（按钮挂 .bwt-like-pop）显示：
+    // 取消点赞时 YouTube 的状态会跳回已赞再落定，Lottie 随之重播烟花（第四百二十四轮），见 nativeIconParts.ts
+    lottie-component svg > g > g[clip-path] {
+      visibility: hidden;
+    }
+
+    // Lottie 画布 48×48，原生是左边缘与 24px 图标对齐，烟花中心比我们的拇指中心偏右 12px（第四百二十一轮实测）。
+    // 改为以图标中心定位
+    ytd-lottie-player {
+      position: absolute !important;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 24px;
+      height: 24px;
+      margin: auto;
+      background-color: currentColor;
+      mask: var(--bwt-native-mask-thumb-up-2-line) center / 24px no-repeat;
+      transform-origin: 30% 85%;
+    }
+  }
+
+  like-button-view-model button[aria-pressed="true"] yt-animated-icon[animated-icon-type="LIKE"]::after {
+    mask-image: var(--bwt-native-mask-thumb-up-2-fill);
+  }
+
+  // 悬停上翘放在外层容器、点赞弹大放在拇指（::after），两者不再抢同一个 animation：
+  // 第四百一十九轮两者都写在 ::after 上，点击时上翘被打断，0.8 秒后弹大结束上翘又从头播一次（重复点击时的小 bug）
+  // 已赞时、以及刚取消赞且指针还没离开时（.bwt-toggle-quiet）悬停不上翘：取消的那一刻状态变成未赞、
+  // 鼠标又正停在按钮上，否则会立刻上翘，看起来像点赞特效（第四百二十三轮）
+  like-button-view-model
+    button:not([aria-pressed="true"], .bwt-toggle-quiet):hover
+    yt-animated-icon[animated-icon-type="LIKE"] {
+    animation: bwt-native-raise var(--bwt-native-motion-duration) var(--bwt-native-motion-ease);
+  }
+
+  like-button-view-model
+    button.bwt-like-pop
+    yt-animated-icon[animated-icon-type="LIKE"]
+    lottie-component
+    svg
+    > g
+    > g[clip-path] {
+    visibility: visible;
+  }
+
+  like-button-view-model button.bwt-like-pop yt-animated-icon[animated-icon-type="LIKE"]::after {
+    animation: bwt-native-pop 520ms var(--bwt-native-motion-ease);
+  }
+
+  // 赞所在的按钮与外层不裁切烟花
+  :is(ytd-watch-metadata)
+    :is(segmented-like-dislike-button-view-model, like-button-view-model, .ytSpecButtonShapeNextSegmentedStart) {
+    overflow: visible !important;
+  }
+
+  // ── 4. 分部件图标（contentScripts/nativeIconParts.ts 追加的图形） ──
+  svg.bwt-native-parts > :not(.bwt-native-part-group) {
+    display: none;
+  }
+
+  .bwt-native-part {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  :is(button, yt-list-item-view-model):hover {
+    .bwt-native-dot {
+      animation: bwt-native-dot 420ms var(--bwt-native-motion-ease) both;
+
+      &:nth-of-type(2) {
+        animation-delay: 90ms;
+      }
+
+      &:nth-of-type(3) {
+        animation-delay: 180ms;
+      }
+    }
+
+    .bwt-native-arrow {
+      animation: bwt-native-arrow 620ms var(--bwt-native-motion-ease);
+    }
+
+    .bwt-native-tray {
+      transform-origin: bottom;
+      animation: bwt-native-tray 620ms ease;
+    }
+  }
+
+  // ── 5. 订阅按钮（第四百二十五轮，仓库所有者：订阅的过程动画和完成后的样子很怪） ──
+  // 展开时 YouTube 让按钮宽度从「订阅」逐渐撑到「已订阅」，文字被省略号截成「已…」「已订…」；改为直接裁切，
+  // 文字随按钮变宽自然露出
+  ytd-subscribe-button-renderer
+    :is(.ytSpecButtonShapeNextButtonTextContent, .ytSpecButtonShapeNextButtonTextContent *) {
+    text-overflow: clip !important;
+  }
+
+  // 约 2 秒后 YouTube 删掉「已订阅」文字节点、按钮缩成只剩铃铛和箭头。nativeIconParts.ts 在文字还在时把它记到
+  // data-bwt-label，这里用 ::after 补回原位（铃铛与箭头之间），外框宽度改为跟内容走，不再缩回去
+  ytd-subscription-notification-toggle-button-renderer-next
+    .ytSpecButtonShapeNextIconLeadingTrailingNoText[data-bwt-label] {
+    &::after {
+      content: attr(data-bwt-label);
+      order: 1;
+      // 铃铛与箭头各自已带 6px 外边距，文字本身不再加（第四百二十五轮实测：加了会在收起那一刻右跳 12px）
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .ytSpecButtonShapeNextSecondaryIcon {
+      order: 2;
+    }
+  }
+
+  ytd-subscribe-button-renderer:has(.ytSpecButtonShapeNextIconLeadingTrailingNoText[data-bwt-label]) {
+    width: auto !important;
+  }
+
+  // 铃铛：「个性化」是 Lottie（animated-icon-type="NOTIFICATION_BELL"），同视频赞的做法隐藏 Lottie、用遮罩画
+  // mingcute 线条铃铛；「全部」「无」是静态路径，在 nativeIcons.scss 里换几何
+  ytd-subscription-notification-toggle-button-renderer-next yt-animated-icon[animated-icon-type="NOTIFICATION_BELL"] {
+    position: relative;
+    display: block;
+
+    ytd-lottie-player {
+      visibility: hidden;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 24px;
+      height: 24px;
+      margin: auto;
+      background-color: currentColor;
+      mask: var(--bwt-native-mask-notification-line) center / 24px no-repeat;
+    }
+  }
+
+  // 点「订阅」后铃铛摇一摇（类由 nativeIconParts.ts 挂 1.8 秒）；对三种通知状态的铃铛都生效
+  ytd-subscribe-button-renderer.bwt-sub-ring
+    ytd-subscription-notification-toggle-button-renderer-next
+    .ytSpecButtonShapeNextIcon {
+    transform-origin: 50% 12%;
+    animation: bwt-native-ring 900ms ease 300ms;
+  }
+
+  // ── 播放器影院模式 / 全屏的分部件动画（部件由 nativeIconParts.ts 追加） ──
+  // 每个部件用两组变量描述：悬停时推到哪（--bwt-nudge-*），切换后从哪滑入（--bwt-from-*）
+  .bwt-native-expand-bl {
+    --bwt-nudge-x: -1.5px;
+    --bwt-nudge-y: 1.5px;
+    --bwt-from-x: 3px;
+    --bwt-from-y: -3px;
+  }
+
+  .bwt-native-expand-tr {
+    --bwt-nudge-x: 1.5px;
+    --bwt-nudge-y: -1.5px;
+    --bwt-from-x: -3px;
+    --bwt-from-y: 3px;
+  }
+
+  .bwt-native-shrink-bl {
+    --bwt-nudge-x: 1.5px;
+    --bwt-nudge-y: -1.5px;
+    --bwt-from-x: -3px;
+    --bwt-from-y: 3px;
+  }
+
+  .bwt-native-shrink-tr {
+    --bwt-nudge-x: -1.5px;
+    --bwt-nudge-y: 1.5px;
+    --bwt-from-x: 3px;
+    --bwt-from-y: -3px;
+  }
+
+  .bwt-native-chevron-close {
+    --bwt-nudge-x: 2px;
+    --bwt-nudge-y: 0px;
+    --bwt-from-x: -4px;
+    --bwt-from-y: 0px;
+  }
+
+  .bwt-native-chevron-open {
+    --bwt-nudge-x: -2px;
+    --bwt-nudge-y: 0px;
+    --bwt-from-x: 4px;
+    --bwt-from-y: 0px;
+  }
+
+  .ytp-button:hover
+    :is(
+      .bwt-native-expand-bl,
+      .bwt-native-expand-tr,
+      .bwt-native-shrink-bl,
+      .bwt-native-shrink-tr,
+      .bwt-native-chevron-close,
+      .bwt-native-chevron-open
+    ) {
+    animation: bwt-native-nudge 520ms var(--bwt-native-motion-ease);
+  }
+
+  .ytp-button
+    .bwt-native-enter
+    :is(
+      .bwt-native-expand-bl,
+      .bwt-native-expand-tr,
+      .bwt-native-shrink-bl,
+      .bwt-native-shrink-tr,
+      .bwt-native-chevron-close,
+      .bwt-native-chevron-open
+    ) {
+    animation: bwt-native-slide-in 420ms var(--bwt-native-motion-ease) both;
+  }
+
+  // 播放 / 暂停切换（第四百四十九轮）：contentScripts/playButtonSwap.ts 在播放态真的翻转时给按钮挂 .bwt-play-swap（约 0.5 秒），
+  // 新图标从缩小、逆时针偏转 60° 的状态弹回原位（与上面切换后滑入同一弹性缓动）；页面加载时已有的状态不播
+  .ytp-play-button.bwt-play-swap svg {
+    transform-origin: center;
+    animation: bwt-native-play-swap 480ms var(--bwt-native-motion-ease) both;
+  }
+
+  // ── 6. 播放器控制栏胶囊：毛玻璃（见文件头第 6 条） ──
+  // 只选原生自带底色的几块（实测：播放、音量、时间、右侧按钮组；有播放列表时的上一个 / 下一个；独立静音按钮），
+  // 不碰它们的子元素，避免玻璃套玻璃（docs/02 §5.3 ⑪）。迷你播放器里的同名按钮不改。
+  .ytp-delhi-modern
+    .ytp-chrome-controls
+    :is(
+      .ytp-play-button,
+      .ytp-prev-button,
+      .ytp-next-button,
+      .ytp-mute-button.ytp-standalone-mute-button,
+      .ytp-volume-area,
+      .ytp-time-wrapper,
+      .ytp-right-controls
+    ):not(.ytp-miniplayer-button-container > *) {
+    background: var(--bwt-player-popup-fill) !important;
+    backdrop-filter: var(--bwt-filter-glass-1) !important;
+    box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-1) !important;
+  }
+
+  // 播放器控制栏的悬停 / 按下灰层（第四百七十五轮，仓库所有者：长视频也把灰色选中去掉）：
+  // 原生在播放键、上一个 / 下一个、音量区的 ::after，以及右侧各按钮的 ::before 铺 10% 白，叠在毛玻璃胶囊上是一块灰。
+  // 只清这两种状态下的底色：「设置」按钮的 ::after 是 HD 角标、「自动播放」开关的 ::after 是开关圆点（不是 .ytp-button），都不能动。
+  // 悬停反馈保留各图标自己的动效（nativeIcons.scss / 第 4 节分部件）
+  .ytp-chrome-controls {
+    .ytp-button:is(:hover, :active)::before,
+    :is(.ytp-play-button, .ytp-prev-button, .ytp-next-button, .ytp-volume-area):is(:hover, :active)::after {
+      background-color: transparent !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(svg path, .ytp-play-button svg, .bwt-native-part, yt-animated-icon),
+    yt-animated-icon::after {
+      animation: none !important;
+    }
+  }
+}
+
+// 外壳不在时（交还原生 / 原版模式），分部件图形藏起来、原生路径照常显示
+html:not(.bewlytube-shell) .bwt-native-part-group,
+html.bewlytube-original .bwt-native-part-group {
+  display: none;
+}
+
+// ── 关键帧（名字与 scripts/native-icons.json 的 motion 字段对应） ──
+// 分享：箭头向右上飞出，从左下回到原位
+@keyframes bwt-native-launch {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+
+  40% {
+    transform: translate(5px, -3px);
+    opacity: 0;
+  }
+
+  41% {
+    transform: translate(-5px, 3px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+// 保存：书签从上沿向下坠一下再回弹
+@keyframes bwt-native-drop {
+  0% {
+    transform-origin: top;
+    transform: none;
+  }
+
+  30% {
+    transform-origin: top;
+    transform: translateY(3px) scaleY(0.88);
+  }
+
+  65% {
+    transform-origin: top;
+    transform: translateY(-1.5px);
+  }
+
+  100% {
+    transform-origin: top;
+    transform: none;
+  }
+}
+
+// 踩：拇指往下压再回来
+@keyframes bwt-native-press {
+  0% {
+    transform-origin: 70% 20%;
+    transform: none;
+  }
+
+  40% {
+    transform-origin: 70% 20%;
+    transform: rotate(-14deg) translateY(1px);
+  }
+
+  75% {
+    transform-origin: 70% 20%;
+    transform: rotate(4deg);
+  }
+
+  100% {
+    transform-origin: 70% 20%;
+    transform: none;
+  }
+}
+
+// Shorts 评论：气泡从左下角「冒」出来——先压扁收小，再向左歪着弹大，落回原位（第四百六十九轮）
+@keyframes bwt-native-chat {
+  0% {
+    transform-origin: 15% 90%;
+    transform: none;
+  }
+
+  30% {
+    transform-origin: 15% 90%;
+    transform: scale(0.82, 0.74);
+  }
+
+  62% {
+    transform-origin: 15% 90%;
+    transform: scale(1.12) rotate(-8deg);
+  }
+
+  100% {
+    transform-origin: 15% 90%;
+    transform: none;
+  }
+}
+
+// Shorts 混剪：两支箭头沿斜对角分开、略缩小，再弹回合拢（第四百七十七轮，仓库所有者在 A～D 四个候选里选了 C，
+// 替换第 470 轮的「绕中心追转」）。上支（右上）往右上、下支（左下）往左下
+@keyframes bwt-native-remix-apart-top {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  40% {
+    transform: translate(1.5px, -1.5px) scale(0.9);
+  }
+}
+
+@keyframes bwt-native-remix-apart-bottom {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  40% {
+    transform: translate(-1.5px, 1.5px) scale(0.9);
+  }
+}
+
+// Shorts 上一个 / 下一个（第四百七十一轮）：尖角朝自身方向推出再回弹
+@keyframes bwt-native-lift {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  40% {
+    transform: translateY(-3px);
+  }
+
+  70% {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes bwt-native-sink {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  40% {
+    transform: translateY(3px);
+  }
+
+  70% {
+    transform: translateY(-1px);
+  }
+}
+
+// 提问（Gemini 星形）：先收小再亮一下放大后落回，不转动（第四百二十轮，仓库所有者不喜欢第 419 轮的转动闪烁）
+@keyframes bwt-native-shine {
+  0% {
+    transform: none;
+  }
+
+  30% {
+    transform: scale(0.78);
+  }
+
+  65% {
+    transform: scale(1.14);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+// 视频赞：悬停时拇指上翘再落回
+@keyframes bwt-native-raise {
+  0% {
+    transform: none;
+  }
+
+  40% {
+    transform: rotate(-16deg) translateY(-2px);
+  }
+
+  75% {
+    transform: rotate(4deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+// 视频赞：点赞时拇指弹大
+@keyframes bwt-native-pop {
+  0% {
+    transform: none;
+  }
+
+  35% {
+    transform: scale(1.35) rotate(-12deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+// 「⋯」三点依次放大
+@keyframes bwt-native-dot {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: scale(1.55);
+  }
+}
+
+// 下载：箭头上提后落进托盘
+@keyframes bwt-native-arrow {
+  0% {
+    transform: none;
+  }
+
+  30% {
+    transform: translateY(-4px);
+  }
+
+  62% {
+    transform: translateY(2px);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+// 下载：箭头落下时托盘被压一下
+@keyframes bwt-native-tray {
+  0%,
+  55% {
+    transform: none;
+  }
+
+  70% {
+    transform: scaleY(0.82);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+// 订阅后铃铛摇一摇
+@keyframes bwt-native-ring {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  15% {
+    transform: rotate(-18deg);
+  }
+
+  35% {
+    transform: rotate(14deg);
+  }
+
+  55% {
+    transform: rotate(-9deg);
+  }
+
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+// 播放器影院 / 全屏：悬停时部件按各自方向推一下再回
+@keyframes bwt-native-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: translate(var(--bwt-nudge-x), var(--bwt-nudge-y));
+  }
+}
+
+// 播放器影院 / 全屏：切换后新图标的部件从反方向滑入
+@keyframes bwt-native-slide-in {
+  0% {
+    transform: translate(var(--bwt-from-x), var(--bwt-from-y));
+    opacity: 0;
+  }
+
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+// 播放 / 暂停切换：新图标从缩小、偏转的状态弹回（第四百四十九轮）
+@keyframes bwt-native-play-swap {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.6) rotate(-60deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

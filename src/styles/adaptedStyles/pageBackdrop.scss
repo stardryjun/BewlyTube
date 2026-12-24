@@ -1,0 +1,80 @@
+// ── 页面背景：主题色渐变与壁纸（第五百二十九轮，docs/02 §6 第 44 条）(pageBackdrop.scss) ──
+//
+// 实测（首页、播放页、搜索、播放列表、频道、历史）铺满视口、画了底色的原生层只有 ytd-app（浅色纯白）。
+// 打开页面渐变或壁纸时，App.vue 在 <html> 上挂 bwt-page-backdrop：ytd-app 与 body 底色改透明，
+// 在页面内容之下按文档顺序叠三层 z-index: -1 的固定层（同为 -1 时按树序绘制，越靠后越在上）：
+//   html::before —— 页面底色 + 壁纸图片（可模糊）；
+//   body::before —— 壁纸遮罩：页面底色按 --bwt-homepage-bg-mask-opacity 压在壁纸上，保证文字可读；
+//   body::after  —— 主题色渐变。
+// body 的底色必须透明：body 是根层里的普通块，它的背景画在 z-index: -1 层之后，会把三层整片盖住。
+// 页面底色用 --bwt-bg：实测 ytd-app 原本画的是浅色 #fff、深色 #0f0f0f（<html> 上读不到 --yt-spec-base-background），
+// --bwt-bg 浅色纯白、深色 hsl(230 8% 7%)，与原生几乎一致。
+// ⚠️ channelPage.scss「选项卡宿主及容器变量封死与伪元素清理」把 <html>、body、ytd-app 的 ::before / ::after
+// 一律 display / content: none !important、宽高 0、背景透明（第五百二十九轮实测压掉了这三层）。
+// 这里的选择器多一个类、特异性更高，相关属性一律 !important 写回。
+
+html.bewlytube-shell:not(.bewlytube-original).bwt-page-backdrop {
+  --bwt-page-base: var(--bwt-bg);
+
+  ytd-app,
+  body {
+    background: transparent !important;
+  }
+
+  &::before,
+  body::before,
+  body::after {
+    content: "" !important;
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    width: auto !important;
+    height: auto !important;
+    border: none !important;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  &::before {
+    background: var(--bwt-page-base) !important;
+  }
+
+  // 壁纸：模糊会让四边发虚透出底色，向外扩出两倍模糊半径再由视口裁掉
+  &.bwt-wallpaper::before {
+    inset: calc(var(--bwt-wallpaper-blur, 0px) * -2);
+    background: var(--bwt-page-base) var(--bwt-wallpaper-image, none) center / cover no-repeat !important;
+    filter: blur(var(--bwt-wallpaper-blur, 0px));
+  }
+
+  &.bwt-wallpaper body::before {
+    background: color-mix(
+      in srgb,
+      var(--bwt-page-base) var(--bwt-homepage-bg-mask-opacity, 0%),
+      transparent
+    ) !important;
+  }
+
+  &.bwt-theme-gradient-bg body::after {
+    background: var(--bwt-theme-gradient-page) !important;
+  }
+
+  // 视口主滚动条轨道透明化（第五百三十一轮）：main.scss 后代选择器命不中 <html> 自身，
+  // 导致壁纸/渐变下右侧出现 15px 实色白/黑轨道，在这里补齐根滚动条样式。
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--bwt-fill-3);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-corner {
+    background: transparent !important;
+  }
+}

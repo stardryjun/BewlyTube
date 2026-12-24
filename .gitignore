@@ -1,0 +1,28 @@
+# 依赖与根目录构建缓存；保留 extension/dist/ 供浏览器直接加载
+node_modules/
+/dist/
+*.tsbuildinfo
+.eslintcache
+coverage/
+*.log
+
+# 本地配置、签名私钥与浏览器数据
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+/web-ext-profile/
+/web-ext-artifacts/
+
+# 打包文件与截图原稿；项目说明使用 WebP
+*.crx
+/extension.zip
+/.github/screenshots/originals/
+
+# 编辑器与系统文件
+.DS_Store
+.idea/
+.vscode/

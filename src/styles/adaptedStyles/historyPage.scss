@@ -1,0 +1,445 @@
+// ── 观看记录页（/feed/history）美化适配 (historyPage.scss) ──
+// 第四百一十一轮（仓库所有者：布局用 Dock 进入的历史记录，时间线用顶栏进入的历史记录的形式）：
+// - 布局参照蓝本 Dock「历史」视图：左侧主列表 + 右侧跟随滚动的操作栏（搜索 / 清除 / 暂停等），窄屏时操作栏移到列表上方；
+// - 时间线参照蓝本顶栏「历史」弹窗「查看全部」进入的原生历史页：按天的时间标签 + 竖线 + 每条记录一个圆点。
+//   YouTube 只按天分组（今天 / 昨天 / 某月某日），没有精确到秒的观看时间，所以不做蓝本 Dock 视图那种逐条时间标签。
+// 功能全部是原生的：操作栏就是原生 #secondary（ytd-browse-feed-actions-renderer），这里只改位置与外观
+html.bewlytube-shell:not(.bewlytube-original) {
+  ytd-browse[page-subtype="history"] {
+    // 作者名可点（第四百四十三轮）：点击由 contentScripts/historyChannelLink.ts 转交给原生隐藏的作者头像进入频道；
+    // 只在卡片带有可点头像时提示可点。悬停时变亮并加下划线，与站内链接一致
+    yt-lockup-view-model:has(.ytLockupMetadataViewModelAvatar .ytSpecAvatarShapeTappable)
+      .ytContentMetadataViewModelMetadataRow:first-child
+      > .ytContentMetadataViewModelMetadataText:first-child {
+      cursor: pointer;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--bwt-text-1) !important;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    // 时间轴几何：轴列宽（时间标签宽）、竖线中心、记录左缘
+    --bwt-history-label-width: 80px;
+    --bwt-history-axis: calc(var(--bwt-history-label-width) / 2);
+    --bwt-history-content-left: calc(var(--bwt-history-label-width) + 32px);
+    --bwt-history-dot: 10px;
+
+    --bwt-history-aside-width: clamp(240px, 22vw, 320px);
+    // 操作栏每行统一对齐（第四百一十二轮）：图标左缘 14px、图标 24px、图标与文字间 12px，文字一律从 50px 起；
+    // 没有图标的链接（评论 / 帖子 / 实时聊天）同样从 50px 起，与有图标的行文字对齐
+    --bwt-history-aside-icon-left: 14px;
+    --bwt-history-aside-text-left: calc(var(--bwt-history-aside-icon-left) + 24px + 12px);
+
+    // common.scss 把所有 ytd-two-column-browse-results-renderer 改成了竖排，原生操作栏 #secondary
+    // 因此掉到整个列表之后（实测纵坐标 33787px）。ytd-browse 自身 overflow: hidden，sticky 不生效，
+    // 所以操作栏改为 fixed 固定在右侧（原生在宽屏下同样是 fixed），主列表右侧让出它的宽度
+    ytd-two-column-browse-results-renderer #primary {
+      // 覆盖 channelPage.scss 第 5 节给 history 的 calc(50% - 535px) 居中内边距
+      padding-left: var(--bwt-page-gutter) !important;
+      padding-right: calc(var(--bwt-history-aside-width) + var(--bwt-page-gutter) + 32px) !important;
+    }
+
+    // 页面标题「观看记录」与列表左缘对齐（原生 #page-header 左内边距 101px，列表在 --bwt-page-gutter）
+    #page-header {
+      padding-left: var(--bwt-page-gutter) !important;
+    }
+
+    // 右侧操作栏：宽度约为蓝本的 25%（限制在 240～320px），与筛选胶囊同高起、滚动时不动。
+    // 原生给它设了 height: 100% + overflow-y: auto，这里改为随内容高度。
+    // 第 575 轮（仓库所有者：按钮和背景分不清）：整栏做成一张毛玻璃卡片，材质同播放列表页左侧大卡片
+    // （playlistPage.scss：--bwt-elevated + --bwt-filter-glass-1 + 发丝描边 + shadow-3），卡内按钮改为平铺列表行
+    ytd-two-column-browse-results-renderer #secondary {
+      position: fixed !important;
+      top: calc(var(--bwt-top-bar-offset, 64px) + 98px) !important; // 顶栏隐藏时随之上移（第 576 轮）
+      right: var(--bwt-page-gutter) !important;
+      left: auto !important;
+      inset-inline-end: var(--bwt-page-gutter) !important;
+      width: var(--bwt-history-aside-width) !important;
+      max-width: none !important;
+      height: auto !important;
+      max-height: calc(100vh - var(--bwt-top-bar-offset, 64px) - 118px) !important;
+      transition: top 300ms ease !important;
+      margin: 0 !important;
+      padding: 12px !important;
+      box-sizing: border-box !important;
+      border-radius: var(--bwt-radius-4, 20px) !important;
+      background: transparent !important;
+      backdrop-filter: var(--bwt-filter-glass-1) !important;
+      box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-3) !important;
+      // 第 576 轮（仓库所有者：大玻璃卡片还要加背景放在底下模糊）：底下铺列表第一条缩略图（historyAsideCover.ts 写的
+      // --bwt-history-aside-cover），模糊后由 ::after 的 --bwt-elevated 玻璃层压暗，做法同 playlistPage.scss 大卡片。
+      // 两层都是 z-index: -1（卡片 position: fixed 自成层叠上下文），::after 在后、盖在 ::before 上；
+      // 底图四边外扩 48px（模糊会让边缘透明发灰），由卡片 overflow: hidden 裁掉。还没有缩略图时只剩玻璃层，与改前相同
+      overflow: hidden !important;
+      isolation: isolate;
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      &::before {
+        inset: -48px;
+        background: var(--bwt-history-aside-cover, none) center / cover no-repeat;
+        filter: var(--bwt-filter-glass-1);
+      }
+
+      &::after {
+        inset: 0;
+        border-radius: inherit;
+        background: var(--bwt-elevated);
+      }
+    }
+
+    // 窄屏：操作栏回到列表上方（蓝本 Dock 历史视图窄屏时同样上下叠放）
+    @media (max-width: 1000px) {
+      ytd-two-column-browse-results-renderer #primary {
+        padding-right: var(--bwt-page-gutter) !important;
+      }
+
+      ytd-two-column-browse-results-renderer #secondary {
+        order: -1;
+        position: static !important;
+        width: auto !important;
+        max-height: none !important;
+        margin: 0 var(--bwt-page-gutter) 16px !important;
+        position: relative !important; // 底图两层按卡片定位
+      }
+    }
+
+    // ── 操作栏内容：竖排整宽按钮（蓝本 Button block：35px 高、按下缩到 0.95） ──
+    // 第 575 轮起在玻璃卡片里平铺（透明底、无投影，悬停 --bwt-fill-1），行距 12px 改为 4px
+    // 原生给它写死 385px 宽，改为撑满操作栏
+    ytd-browse-feed-actions-renderer {
+      display: block !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+
+      > #contents {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+    }
+
+    // 搜索框：去掉原生下划线输入框外观，改为圆角输入条
+    ytd-browse-feed-actions-renderer ytd-search-box-renderer {
+      display: block !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+
+      #form {
+        display: flex !important;
+        align-items: center !important;
+        height: 40px !important;
+        margin: 0 !important;
+        padding: 0 6px 0 var(--bwt-history-aside-text-left) !important;
+        position: relative !important;
+        box-sizing: border-box !important;
+        border-radius: var(--bwt-control-radius) !important;
+        // 卡片里的输入条用浅灰底与列表行区分（第 575 轮，原为 --bwt-content-solid + shadow-1）
+        background: var(--bwt-fill-1) !important;
+        box-shadow: none !important;
+        transition: box-shadow 250ms ease !important;
+
+        &:focus-within {
+          box-shadow: 0 0 0 2px var(--bwt-theme-color-40) !important;
+        }
+      }
+
+      tp-yt-paper-input {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+      }
+
+      tp-yt-paper-input-container {
+        padding: 0 !important;
+
+        // 原生给输入元素与占位文字各留 32px 左外边距（给它自己的放大镜让位），这里放大镜已移到左侧图标位
+        :is(.input-content, #labelAndInputContainer, .prefix, [slot="prefix"], tp-yt-iron-input, label) {
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+
+        // 占位文字 label 为 absolute + left: 32px
+        label {
+          left: 0 !important;
+        }
+
+        :is(.underline, .unfocused-line, .focused-line) {
+          display: none !important;
+        }
+      }
+
+      input {
+        margin: 0 !important;
+        padding: 0 !important;
+        font-family: var(--bwt-font-family) !important;
+        font-size: 14px !important;
+        color: var(--bwt-text-1) !important;
+      }
+
+      // 原生两个按钮是 absolute + top: 8px（对应原生 56px 高的输入框），输入条改为 40px 后改为顶部对齐
+      // ⚠️ 不能给它们写 display：原生靠 display 控制「清空」✕ 在输入框为空时隐藏（第四百一十一轮写了 display: flex，✕ 常显）
+      #search-button,
+      #clear-button {
+        top: 0 !important;
+        flex: none !important;
+        margin: 0 !important;
+
+        ytd-button-renderer,
+        yt-button-shape {
+          display: flex !important;
+          margin: 0 !important;
+        }
+      }
+
+      // 搜索按钮 40px 宽、图标居中（内缩 8px），让图标左缘落在 --bwt-history-aside-icon-left
+      #search-button {
+        left: calc(var(--bwt-history-aside-icon-left) - 8px) !important;
+        right: auto !important;
+      }
+
+      // 清空按钮与搜索按钮左右对称，原生 right 偏移会让它超出输入条右缘 12px
+      #clear-button {
+        right: calc(var(--bwt-history-aside-icon-left) - 8px) !important;
+        left: auto !important;
+      }
+    }
+
+    // 清除 / 暂停按钮与「管理所有历史记录 / 评论 / 帖子 / 实时聊天」链接，统一为整宽按钮
+    ytd-browse-feed-actions-renderer > #contents > ytd-button-renderer {
+      display: block !important;
+      width: 100% !important;
+      margin: 0 !important;
+
+      yt-button-shape,
+      yt-button-shape > :is(button, a) {
+        width: 100% !important;
+      }
+
+      yt-button-shape > :is(button, a) {
+        box-sizing: border-box !important;
+        justify-content: flex-start !important;
+        gap: 12px !important;
+        height: 40px !important;
+        padding: 0 14px 0 var(--bwt-history-aside-icon-left) !important;
+        border-radius: var(--bwt-control-radius) !important;
+        background: transparent !important;
+        color: var(--bwt-text-1) !important;
+        box-shadow: none !important;
+        font-family: var(--bwt-font-family) !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        transition:
+          background 150ms ease,
+          transform 150ms ease !important;
+
+        &:hover {
+          background: var(--bwt-fill-1) !important;
+        }
+
+        &:active {
+          transform: scale(0.95);
+        }
+
+        // 原生图标带左右负 / 正外边距，统一清零，间距只由 gap 决定
+        .ytSpecButtonShapeNextIcon {
+          margin: 0 !important;
+        }
+      }
+    }
+
+    ytd-browse-feed-actions-renderer > #contents > ytd-compact-link-renderer {
+      display: block !important;
+      margin: 0 !important;
+
+      tp-yt-paper-item {
+        box-sizing: border-box !important;
+        min-height: 40px !important;
+        padding: 0 14px 0 var(--bwt-history-aside-text-left) !important;
+        border-radius: var(--bwt-control-radius) !important;
+        background: transparent !important;
+        color: var(--bwt-text-1) !important;
+        box-shadow: none !important;
+        transition:
+          background 150ms ease,
+          transform 150ms ease !important;
+
+        &:hover {
+          background: var(--bwt-fill-1) !important;
+        }
+
+        &:active {
+          transform: scale(0.95);
+        }
+      }
+
+      #label {
+        font-family: var(--bwt-font-family) !important;
+        font-size: 14px !important;
+        color: var(--bwt-text-1) !important;
+      }
+    }
+
+    // 第四百一十二轮：ytd-browse 原生 overflow: hidden 会让它自己成为 sticky 的滚动容器（它不滚动，sticky 失效）。
+    // clip 裁切效果相同，但不建立滚动容器，下方时间标签的 sticky 才能相对页面滚动生效
+    overflow: clip !important;
+
+    // ── 时间线（按天）：时间标签 + 竖线 + 每条记录一个圆点 ──
+    #primary ytd-item-section-renderer {
+      position: relative !important;
+      margin-bottom: 8px !important;
+    }
+
+    // 时间标签：圆角标签，平时主题色字 + 浅主题色底，悬停这一天的任意记录时实底高亮
+    // 顶端显示当前是哪一天（第四百一十二轮）：标签吸附在顶栏下方 12px，滚到下一天时被下一天的标签顶走
+    #primary ytd-item-section-renderer > #header {
+      position: sticky !important;
+      top: calc(var(--bwt-top-bar-offset, 64px) + 12px) !important; // 顶栏隐藏时贴到窗口顶下 12px（第 576 轮）
+      transition: top 300ms ease !important;
+      z-index: 3 !important;
+      width: fit-content !important;
+      margin: 0 !important;
+      padding: 0 !important;
+
+      ytd-item-section-header-renderer,
+      ytd-item-section-header-renderer > #header {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #title {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: var(--bwt-history-label-width) !important;
+        height: 28px !important;
+        margin: 0 !important;
+        padding: 0 8px !important;
+        box-sizing: border-box !important;
+        border-radius: 14px !important;
+        // 吸附时会压在记录封面上，底改为标准毛玻璃（02 §6 第 33 条），字仍为主题色
+        background: var(--bwt-elevated) !important;
+        backdrop-filter: var(--bwt-filter-glass-1) !important;
+        box-shadow: var(--bwt-glass-edge), var(--bwt-shadow-1) !important;
+        color: var(--bwt-theme-color) !important;
+        font-family: var(--bwt-font-family) !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        transition:
+          background 250ms ease,
+          color 250ms ease,
+          box-shadow 250ms ease !important;
+      }
+
+      #subtitle {
+        display: none !important;
+      }
+    }
+
+    #primary ytd-item-section-renderer:has(> #contents > :hover) > #header #title {
+      background: var(--bwt-segmented-active-bg) !important;
+      color: var(--bwt-segmented-active-text) !important;
+      box-shadow: var(--bwt-glow-near) !important;
+    }
+
+    // 记录列：左侧让出轴列；竖线从标签下方贯穿到这一天最后一条
+    #primary ytd-item-section-renderer > #contents {
+      position: relative !important;
+      margin: 0 !important;
+      padding: 12px 0 16px var(--bwt-history-content-left) !important;
+      box-sizing: border-box !important;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(var(--bwt-history-axis) - 1px);
+        width: 2px;
+        border-radius: 1px;
+        background: var(--bwt-fill-2);
+        pointer-events: none;
+      }
+    }
+
+    // 圆点：用 ::after（::before 已被 common.scss / 原生悬停层占用），落在竖线上、与封面垂直居中；
+    // 描一圈 --bwt-bg 让竖线在圆点处断开；悬停这条记录时变主题色
+    #primary
+      ytd-item-section-renderer
+      > #contents
+      > :is(yt-lockup-view-model, ytd-video-renderer, ytd-reel-shelf-renderer, yt-horizontal-list-renderer) {
+      position: relative !important;
+      overflow: visible !important;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: calc(var(--bwt-history-axis) - var(--bwt-history-content-left) - var(--bwt-history-dot) / 2);
+        width: var(--bwt-history-dot);
+        height: var(--bwt-history-dot);
+        border-radius: 50%;
+        background: var(--bwt-fill-3);
+        box-shadow: 0 0 0 3px var(--bwt-bg);
+        transform: translateY(-50%);
+        pointer-events: none;
+        transition:
+          background 250ms ease,
+          transform 250ms ease !important;
+      }
+
+      &:is(:hover, :focus-within)::after {
+        background: var(--bwt-theme-color);
+        transform: translateY(-50%) scale(1.3);
+      }
+    }
+
+    // Shorts 横排货架：圆点对齐货架标题行，不跟高大的竖版封面居中
+    #primary ytd-item-section-renderer > #contents > :is(ytd-reel-shelf-renderer, yt-horizontal-list-renderer)::after {
+      top: 24px;
+    }
+
+    // Shorts 货架横排（第 574 轮，docs/11「一」第 1 项）：原生现为 #contents > yt-horizontal-list-renderer > … > #items > 卡片。
+    // common.scss 按旧结构（卡片直接在 #contents 下）把 #contents 设为 flex，列表成了 flex 子项、收缩到一张卡宽（214px），
+    // 卡片又被全站规则设为 display: block，6 张竖着叠成一列、右侧全空。
+    // 改为：列表撑满货架宽，#items 单行横排，一屏 5 张（做法同 channelPage.scss 频道货架），多出的横向滚动、隐藏滚动条。
+    // 第 575 轮播放页右栏同样用到，规则抽成 index.scss 的 bwt-reel-shelf-row
+    #primary ytd-reel-shelf-renderer {
+      @include bwt-reel-shelf-row(5, -18px); // 箭头一半伸到列表外，同频道货架窄屏值
+    }
+
+    // 删除 / 更多按钮：平时隐藏，悬停这条记录才出现（蓝本 Dock 历史视图的删除按钮同样只在悬停时出现）
+    #primary yt-lockup-view-model .ytLockupMetadataViewModelMenuButton,
+    #primary ytd-video-renderer #menu {
+      opacity: 0;
+      transition: opacity 200ms ease !important;
+    }
+
+    #primary yt-lockup-view-model:is(:hover, :focus-within) .ytLockupMetadataViewModelMenuButton,
+    #primary ytd-video-renderer:is(:hover, :focus-within) #menu {
+      opacity: 1;
+    }
+
+    @media (max-width: 800px) {
+      --bwt-history-label-width: 64px;
+      --bwt-history-content-left: calc(var(--bwt-history-label-width) + 20px);
+    }
+  }
+}

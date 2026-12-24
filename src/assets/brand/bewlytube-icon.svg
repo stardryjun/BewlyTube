@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bwt-icon-main" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b6b" />
+      <stop offset="52%" stop-color="#dc2828" />
+      <stop offset="100%" stop-color="#991b1b" />
+    </linearGradient>
+    <linearGradient id="bwt-icon-glass-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46" />
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.20" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08" />
+    </linearGradient>
+    <linearGradient id="bwt-icon-glass-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.90" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.54" />
+    </linearGradient>
+  </defs>
+  <circle cx="27.5" cy="32" r="20.5" fill="url(#bwt-icon-main)" />
+  <circle cx="35.5" cy="32" r="20.5" fill="url(#bwt-icon-glass-fill)" stroke="url(#bwt-icon-glass-stroke)" stroke-width="1.8" />
+  <path d="M31 24C31 22.4 32.7 21.4 34.1 22.2L44.8 28.6C46.1 29.4 46.1 31.4 44.8 32.2L34.1 38.6C32.7 39.4 31 38.4 31 36.8V24Z" fill="#ffffff" />
+</svg>
